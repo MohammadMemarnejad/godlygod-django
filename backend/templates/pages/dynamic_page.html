@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block meta %}
+  {% if page.meta_description %}
+    <meta name="description" content="{{ page.meta_description }}">
+  {% endif %}
+{% endblock %}
+
+{% block title %}{{ page.title }} — {{ site_config.brand_name|default:"godlygod" }}{% endblock %}
+
+{% block content %}
+  <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+    <article class="glass-panel-glow rounded-3xl p-8 sm:p-12">
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-navy mb-6">{{ page.title }}</h1>
+      <div class="text-sm sm:text-base text-charcoal-800 leading-relaxed whitespace-pre-line">
+        {{ page.content }}
+      </div>
+    </article>
+  </section>
+{% endblock %}

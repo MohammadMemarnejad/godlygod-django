@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-godlygod}
+      POSTGRES_USER: ${POSTGRES_USER:-godlygod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-godlygod_local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-godlygod} -d ${POSTGRES_DB:-godlygod}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    expose:
+      - "5432"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      VITE_DEV_MODE: "True"
+      VITE_DEV_SERVER_HOST: localhost
+      VITE_DEV_SERVER_PORT: "5173"
+    volumes:
+      - ./backend:/app/backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  vite:
+    image: node:20-alpine
+    restart: unless-stopped
+    working_dir: /app/frontend
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    volumes:
+      - ./frontend:/app/frontend
+      - vite_node_modules:/app/frontend/node_modules
+      - ./backend/templates:/app/backend/templates:ro
+      - ./backend/static_built:/app/backend/static_built
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
+  vite_node_modules:

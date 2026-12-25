@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Create an account" %} — {{ site_config.brand_name|default:"godlygod" }}{% endblock %}
+
+{% block content %}
+  <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-md mx-auto">
+    <div class="glass-panel-glow rounded-3xl p-8 sm:p-10">
+      <h1 class="text-2xl font-extrabold text-navy mb-6 text-center">{% trans "Create an account" %}</h1>
+      <form method="post" action="{% url 'users:register' %}" class="madar-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button
+          type="submit"
+          class="mt-2 w-full py-3 rounded-xl text-sm font-bold text-white bg-navy hover:bg-navy-800 transition-colors shadow-sm cursor-pointer"
+        >
+          {% trans "Register" %}
+        </button>
+      </form>
+      <p class="mt-6 text-center text-xs text-charcoal-700">
+        <a href="{% url 'users:login' %}" class="font-bold text-navy hover:underline">
+          {% trans "Sign in" %}
+        </a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

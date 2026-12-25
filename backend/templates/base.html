@@ -1,0 +1,260 @@
+{% load i18n django_vite %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block meta %}{% endblock %}
+  <title>{% block title %}{{ site_config.brand_name|default:"godlygod" }}{% endblock %}</title>
+  {% vite_hmr_client %}
+  {% vite_asset 'src/entries/main.ts' %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-cream-bg text-charcoal-950 font-sans antialiased selection:bg-navy selection:text-cream-bg flex flex-col">
+
+  <!-- Fixed Architectural Glass Navbar -->
+  <header id="site-header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-transparent py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-4">
+        <!-- Brand Identity -->
+        <a href="{% url 'pages:landing' %}" class="flex items-center gap-3 group shrink-0">
+          <div class="relative w-10 h-10 rounded-xl bg-white border border-navy/15 p-[1px] shadow-sm transition-transform group-hover:scale-105">
+            <div class="w-full h-full bg-cream-200 rounded-xl flex items-center justify-center">
+              <div class="relative w-5 h-5">
+                <div class="absolute inset-0 rounded-full border-2 border-navy border-t-transparent animate-spin-very-slow"></div>
+                <div class="absolute inset-1 rounded-full bg-navy/10 flex items-center justify-center">
+                  <div class="w-1.5 h-1.5 rounded-full bg-navy animate-ping"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-lg sm:text-xl font-bold tracking-tight text-charcoal-950 flex items-center gap-1.5">
+              {{ site_config.brand_name|default:"godlygod" }}
+              <span class="w-1.5 h-1.5 rounded-full bg-navy"></span>
+            </span>
+            {% if site_config.brand_subtitle %}
+              <span class="text-xs text-charcoal-700 font-medium tracking-wide hidden sm:block">
+                {{ site_config.brand_subtitle }}
+              </span>
+            {% endif %}
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden lg:flex items-center gap-5" aria-label="{% trans 'Primary' %}">
+          {% for link in header_links %}
+            <a
+              href="{% if link.href|slice:':1' == '#' %}{% url 'pages:landing' %}{{ link.href }}{% else %}{{ link.href }}{% endif %}"
+              class="text-sm font-medium text-charcoal-800 hover:text-navy transition-colors py-1 relative after:absolute after:bottom-0 after:inset-x-0 after:h-0.5 after:bg-navy after:scale-x-0 hover:after:scale-x-100 after:transition-transform"
+            >
+              {{ link.label }}
+            </a>
+          {% endfor %}
+          {% for nav_page in cms_nav_pages %}
+            <a
+              href="{% url 'pages:dynamic_page' nav_page.slug %}"
+              class="text-sm font-medium text-charcoal-800 hover:text-navy transition-colors py-1"
+            >
+              {{ nav_page.title }}
+            </a>
+          {% endfor %}
+        </nav>
+
+        <!-- Actions & Language Switcher -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Language Toggle (server-side i18n) -->
+          <form action="{% url 'set_language' %}" method="post" class="inline">
+            {% csrf_token %}
+            {% if LANGUAGE_CODE == 'fa' %}
+              <input type="hidden" name="language" value="en">
+              <input type="hidden" name="next" value="/en/">
+              <button
+                type="submit"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-navy/20 hover:border-navy/40 bg-white text-xs font-medium text-navy hover:bg-navy/5 transition-all cursor-pointer shadow-sm"
+                title="{% trans 'Switch language' %}"
+              >
+                <svg class="w-3.5 h-3.5 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span>EN</span>
+              </button>
+            {% else %}
+              <input type="hidden" name="language" value="fa">
+              <input type="hidden" name="next" value="/fa/">
+              <button
+                type="submit"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-navy/20 hover:border-navy/40 bg-white text-xs font-medium text-navy hover:bg-navy/5 transition-all cursor-pointer shadow-sm"
+                title="{% trans 'Switch language' %}"
+              >
+                <svg class="w-3.5 h-3.5 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span>فارسی</span>
+              </button>
+            {% endif %}
+          </form>
+
+          <!-- Primary Collaborate / Invite CTA -->
+          <a
+            href="{% url 'collaboration:form' %}"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-navy hover:bg-navy-800 border border-navy shadow-sm transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+          >
+            <span>{{ site_config.header_cta_label|default:_("Collaborate") }}</span>
+          </a>
+
+          <!-- Mobile Menu Trigger -->
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="{% trans 'Toggle navigation menu' %}"
+            class="lg:hidden p-2 rounded-lg text-navy hover:bg-white transition-colors"
+          >
+            <svg id="menu-icon-open" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <svg id="menu-icon-close" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobile-menu" class="lg:hidden hidden mt-4 py-4 px-6 rounded-2xl bg-white/95 border border-navy/15 shadow-lg">
+        <div class="flex flex-col gap-2">
+          {% for link in header_links %}
+            <a
+              href="{% if link.href|slice:':1' == '#' %}{% url 'pages:landing' %}{{ link.href }}{% else %}{{ link.href }}{% endif %}"
+              class="text-sm font-medium text-charcoal-800 hover:text-navy py-2 border-b border-navy/10 flex items-center justify-between"
+            >
+              <span>{{ link.label }}</span>
+            </a>
+          {% endfor %}
+          {% for nav_page in cms_nav_pages %}
+            <a
+              href="{% url 'pages:dynamic_page' nav_page.slug %}"
+              class="text-sm font-medium text-charcoal-800 hover:text-navy py-2 border-b border-navy/10"
+            >
+              {{ nav_page.title }}
+            </a>
+          {% endfor %}
+          <a
+            href="{% url 'collaboration:form' %}"
+            class="mt-3 w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-navy hover:bg-navy-800 flex items-center justify-center gap-2 shadow-sm"
+          >
+            <span>{{ site_config.header_cta_label|default:_("Collaborate") }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="fixed top-24 inset-x-0 z-40 max-w-xl mx-auto px-4 space-y-2" role="status">
+      {% for message in messages %}
+        <div class="glass-panel-glow rounded-2xl px-4 py-3 text-sm font-medium text-navy border border-navy/15 text-center">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Cream + Navy Footer -->
+  <footer class="bg-cream-200 border-t border-navy/15 pt-16 pb-12 text-charcoal-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-navy/10">
+        <!-- Brand & Description -->
+        <div class="lg:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-navy/10 border border-navy/15 flex items-center justify-center">
+              <div class="w-3 h-3 rounded-full bg-navy"></div>
+            </div>
+            <span class="text-xl font-black text-navy-900">{{ site_config.brand_name|default:"godlygod" }}</span>
+            {% if site_config.brand_subtitle %}
+              <span class="text-xs text-charcoal-600 font-medium">• {{ site_config.brand_subtitle }}</span>
+            {% endif %}
+          </div>
+          {% if site_config.footer_description %}
+            <p class="text-sm text-charcoal-700 leading-relaxed max-w-lg mb-6">
+              {{ site_config.footer_description }}
+            </p>
+          {% endif %}
+          <a
+            href="{% url 'collaboration:form' %}"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-navy hover:bg-navy-800 border border-navy transition-colors shadow-sm"
+          >
+            <span>{{ site_config.header_cta_label|default:_("Collaborate") }}</span>
+          </a>
+        </div>
+
+        <!-- Column 1: Explore -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy block mb-4">
+            {{ site_config.footer_col_explore_title|default:_("Explore") }}
+          </span>
+          <ul class="space-y-2.5">
+            {% for link in footer_explore_links %}
+              <li>
+                <a
+                  href="{% if link.href|slice:':1' == '#' %}{% url 'pages:landing' %}{{ link.href }}{% else %}{{ link.href }}{% endif %}"
+                  class="text-xs sm:text-sm text-charcoal-600 hover:text-navy transition-colors font-medium"
+                >
+                  {{ link.label }}
+                </a>
+              </li>
+            {% endfor %}
+            <li>
+              <a href="{% url 'pages:about' %}" class="text-xs sm:text-sm text-charcoal-600 hover:text-navy transition-colors font-medium">
+                {% trans "About" %}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Experiences -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy block mb-4">
+            {{ site_config.footer_col_experiences_title|default:_("Experiences") }}
+          </span>
+          <ul class="space-y-2.5">
+            {% for link in footer_experience_links %}
+              <li>
+                <a
+                  href="{% if link.href|slice:':1' == '#' %}{% url 'pages:landing' %}{{ link.href }}{% else %}{{ link.href }}{% endif %}"
+                  class="text-xs sm:text-sm text-charcoal-600 hover:text-navy transition-colors font-medium"
+                >
+                  {{ link.label }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-charcoal-600">
+        <p class="text-center md:text-start leading-relaxed">
+          {{ site_config.footer_copyright|default:"godlygod" }}
+        </p>
+        {% if site_config.footer_mission %}
+          <p class="text-center md:text-end leading-relaxed">
+            {{ site_config.footer_mission }}
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

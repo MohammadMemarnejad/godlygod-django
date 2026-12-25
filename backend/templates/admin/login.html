@@ -1,0 +1,340 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block bodyclass %}{{ block.super }} login gg-login-body{% endblock %}
+{% block header %}{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{{ form.media }}
+<style>
+  /* Executive Centered Login Screen (Logical Properties Only) */
+  html body.gg-login-body {
+    background:
+      radial-gradient(circle at 18% 15%, rgba(15, 43, 72, 0.08), transparent 44%),
+      radial-gradient(circle at 82% 85%, rgba(21, 50, 91, 0.07), transparent 46%),
+      var(--gg-cream);
+    min-block-size: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  html body.gg-login-body #container {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: 100vh;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  html body.gg-login-body #main.main {
+    background: transparent;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 2rem;
+    padding-inline: 1.25rem;
+  }
+
+  html body.gg-login-body #content-start {
+    inline-size: 100%;
+    max-inline-size: 27rem;
+    padding: 0;
+    margin: 0;
+  }
+
+  html body.gg-login-body #content {
+    padding: 0;
+    margin: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  .gg-login-card {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: 1.35rem;
+    box-shadow: 0 28px 60px -24px rgba(10, 29, 55, 0.24);
+    overflow: hidden;
+  }
+
+  .gg-login-hero {
+    background: linear-gradient(135deg, #0a1d37 0%, #0f2b48 58%, #16375e 100%);
+    color: var(--gg-cream);
+    padding-block: 1.85rem 1.65rem;
+    padding-inline: 1.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    border-block-end: 1px solid rgba(247, 244, 236, 0.14);
+  }
+
+  .gg-login-mark {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(247, 244, 236, 0.12);
+    border: 1px solid rgba(247, 244, 236, 0.25);
+    color: var(--gg-cream);
+  }
+
+  .gg-login-brand {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .gg-login-sub {
+    margin: 0;
+    font-size: 0.82rem;
+    color: rgba(247, 244, 236, 0.78);
+  }
+
+  .gg-login-lang {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem;
+    border-radius: 9999px;
+    background: rgba(10, 29, 55, 0.45);
+    border: 1px solid rgba(247, 244, 236, 0.16);
+    margin-block-start: 0.25rem;
+  }
+
+  .gg-login-lang a {
+    padding-block: 0.22rem;
+    padding-inline: 0.7rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(247, 244, 236, 0.8);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .gg-login-lang a.is-active {
+    background: var(--gg-cream);
+    color: var(--gg-navy);
+  }
+
+  .gg-login-form-wrap {
+    padding-block: 1.75rem 1.9rem;
+    padding-inline: 1.85rem;
+  }
+
+  html body.gg-login-body .form-row {
+    border: none;
+    padding-block: 0;
+    padding-inline: 0;
+    margin-block-end: 1.1rem;
+  }
+
+  html body.gg-login-body .form-row label {
+    display: block;
+    margin-block-end: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gg-navy);
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  html body.gg-login-body .form-row input[type="text"],
+  html body.gg-login-body .form-row input[type="password"],
+  html body.gg-login-body .form-row input[type="email"] {
+    inline-size: 100%;
+    box-sizing: border-box;
+    padding-block: 0.72rem;
+    padding-inline: 0.9rem;
+    border-radius: var(--gg-radius-md);
+    border: 1px solid var(--gg-line-strong);
+    background: #fcfaf6;
+    color: var(--gg-ink);
+    font-size: 0.9rem;
+  }
+
+  html body.gg-login-body .form-row input:focus {
+    background: #ffffff;
+    border-color: var(--gg-navy);
+    box-shadow: 0 0 0 3px rgba(15, 43, 72, 0.13);
+  }
+
+  html body.gg-login-body .submit-row {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+    margin-block-start: 1.35rem;
+  }
+
+  html body.gg-login-body .submit-row input[type="submit"] {
+    inline-size: 100%;
+    padding-block: 0.8rem;
+    padding-inline: 1.25rem;
+    border-radius: var(--gg-radius-md);
+    font-size: 0.92rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0f2b48 0%, #173b63 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 24px -10px rgba(15, 43, 72, 0.5);
+  }
+
+  html body.gg-login-body .submit-row input[type="submit"]:hover {
+    background: linear-gradient(135deg, #153a60 0%, #1d4a7a 100%);
+    transform: translateY(-1px);
+  }
+
+  html body.gg-login-body .password-reset-link {
+    text-align: center;
+    margin-block-start: 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  html body.gg-login-body .password-reset-link a {
+    color: var(--gg-navy);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  html body.gg-login-body .password-reset-link a:hover {
+    text-decoration: underline;
+  }
+
+  html body.gg-login-body .errornote {
+    margin-block: 0 1.15rem;
+    font-size: 0.82rem;
+    text-align: start;
+  }
+
+  .gg-login-back {
+    margin-block-start: 1.25rem;
+    text-align: center;
+  }
+
+  .gg-login-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--gg-navy);
+    text-decoration: none;
+    padding-block: 0.45rem;
+    padding-inline: 0.9rem;
+    border-radius: 9999px;
+    transition: background-color 0.16s ease;
+  }
+
+  .gg-login-back a:hover {
+    background: rgba(15, 43, 72, 0.08);
+  }
+
+  html[dir="rtl"] .gg-flip-rtl {
+    transform: scaleX(-1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% get_current_language as CURRENT_LANG %}
+
+<div class="gg-login-card">
+  <div class="gg-login-hero">
+    <span class="gg-login-mark" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+        <path d="M3.5 9h17"></path>
+        <path d="M3.5 15h17"></path>
+      </svg>
+    </span>
+    <h1 class="gg-login-brand">godlygod CMS</h1>
+    <p class="gg-login-sub">
+      {% if CURRENT_LANG == "fa" %}
+        ورود امن به پنل مدیریت پلتفرم
+      {% else %}
+        Sign in to the executive administration panel
+      {% endif %}
+    </p>
+    <div class="gg-login-lang" role="group" aria-label="{% if CURRENT_LANG == 'fa' %}انتخاب زبان{% else %}Language{% endif %}">
+      <a href="/fa/admin/login/" class="{% if CURRENT_LANG == 'fa' %}is-active{% endif %}">FA</a>
+      <a href="/en/admin/login/" class="{% if CURRENT_LANG == 'en' %}is-active{% endif %}">EN</a>
+    </div>
+  </div>
+
+  <div class="gg-login-form-wrap">
+    {% if form.errors and not form.non_field_errors %}
+      <p class="errornote">
+        {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+      </p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+        <p class="errornote">{{ error }}</p>
+      {% endfor %}
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <p class="errornote">
+        {% blocktranslate trimmed %}
+          You are authenticated as {{ username }}, but are not authorized to
+          access this page. Would you like to login to a different account?
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+      <div class="form-row">
+        {{ form.username.errors }}
+        {{ form.username.label_tag }}
+        {{ form.username }}
+      </div>
+      <div class="form-row">
+        {{ form.password.errors }}
+        {{ form.password.label_tag }}
+        {{ form.password }}
+        <input type="hidden" name="next" value="{{ next }}">
+      </div>
+      {% url 'admin_password_reset' as password_reset_url %}
+      {% if password_reset_url %}
+        <div class="password-reset-link">
+          <a href="{{ password_reset_url }}">{% translate "Forgotten your password or username?" %}</a>
+        </div>
+      {% endif %}
+      <div class="submit-row">
+        <input type="submit" value="{% translate 'Log in' %}">
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="gg-login-back">
+  <a href="/{{ CURRENT_LANG|default:'fa' }}/">
+    <svg class="gg-flip-rtl" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    <span>{% if CURRENT_LANG == "fa" %}بازگشت به صفحه اصلی{% else %}Back to homepage{% endif %}</span>
+  </a>
+</div>
+{% endblock %}

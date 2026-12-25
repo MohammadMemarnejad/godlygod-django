@@ -1,0 +1,1296 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static log core_admin_stats %}
+
+{% block bodyclass %}{{ block.super }} dashboard gg-dashboard-body{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  /* Executive Dashboard Layout (Logical Properties Only) */
+  .gg-dash {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    inline-size: 100%;
+  }
+
+  /* Welcome Hero Strip */
+  .gg-hero {
+    background: linear-gradient(135deg, #0a1d37 0%, #0f2b48 58%, #16375e 100%);
+    color: var(--gg-cream);
+    border-radius: var(--gg-radius-xl);
+    padding-block: 1.5rem;
+    padding-inline: 1.75rem;
+    box-shadow: 0 20px 44px -22px rgba(10, 29, 55, 0.55);
+    border: 1px solid rgba(247, 244, 236, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .gg-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .gg-hero-title {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .gg-hero-sub {
+    margin: 0.3rem 0 0;
+    font-size: 0.875rem;
+    color: rgba(247, 244, 236, 0.78);
+  }
+
+  .gg-hero-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-block: 0.38rem;
+    padding-inline: 0.85rem;
+    border-radius: 9999px;
+    background: rgba(247, 244, 236, 0.1);
+    border: 1px solid rgba(247, 244, 236, 0.2);
+    color: var(--gg-cream);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .gg-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .gg-pill,
+  html body .gg-pill:link,
+  html body .gg-pill:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding-block: 0.48rem;
+    padding-inline: 0.92rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: rgba(247, 244, 236, 0.11);
+    border: 1px solid rgba(247, 244, 236, 0.22);
+    color: #ffffff;
+    transition: background-color 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
+  }
+
+  .gg-pill:hover,
+  html body .gg-pill:hover {
+    background: rgba(247, 244, 236, 0.22);
+    border-color: rgba(247, 244, 236, 0.45);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .gg-pill-primary,
+  html body .gg-pill-primary:link,
+  html body .gg-pill-primary:visited {
+    background: var(--gg-cream);
+    color: var(--gg-navy);
+    border-color: var(--gg-cream);
+  }
+
+  .gg-pill-primary:hover,
+  html body .gg-pill-primary:hover {
+    background: #ffffff;
+    color: var(--gg-navy-deep);
+    border-color: #ffffff;
+  }
+
+  .gg-pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding-inline: 0.35rem;
+    border-radius: 9999px;
+    background: #fbbf24;
+    color: #0a1d37;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* KPI Grid */
+  .gg-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 1279px) {
+    .gg-kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .gg-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .gg-kpi-card {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius-lg);
+    padding-block: 1.05rem;
+    padding-inline: 1.1rem;
+    box-shadow: var(--gg-shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  a.gg-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px -20px rgba(10, 29, 55, 0.28);
+    border-color: var(--gg-line-strong);
+  }
+
+  .gg-kpi-card.is-highlight {
+    border-color: rgba(146, 64, 14, 0.28);
+    background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+  }
+
+  .gg-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .gg-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gg-ink-muted);
+    line-height: 1.3;
+  }
+
+  .gg-kpi-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    background: var(--gg-cream-soft);
+    color: var(--gg-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gg-kpi-card.is-highlight .gg-kpi-icon {
+    background: var(--gg-amber-bg);
+    color: var(--gg-amber);
+  }
+
+  .gg-kpi-card.is-live .gg-kpi-icon {
+    background: var(--gg-emerald-bg);
+    color: var(--gg-emerald);
+  }
+
+  .gg-kpi-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--gg-navy-deep);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gg-kpi-sep {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--gg-ink-subtle);
+    margin-inline: 0.15rem;
+  }
+
+  .gg-kpi-meta {
+    font-size: 0.73rem;
+    color: var(--gg-ink-subtle);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .gg-live-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 9999px;
+    background: var(--gg-emerald);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Analytics Two-Column Row */
+  .gg-analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 1023px) {
+    .gg-analytics-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .gg-card {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius-lg);
+    box-shadow: var(--gg-shadow-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gg-card-header {
+    background: var(--gg-cream-soft);
+    border-block-end: 1px solid var(--gg-line);
+    padding-block: 0.85rem;
+    padding-inline: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .gg-card-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .gg-card-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--gg-navy);
+  }
+
+  .gg-card-subtitle {
+    font-size: 0.73rem;
+    color: var(--gg-ink-subtle);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gg-card-body {
+    padding-block: 1.15rem;
+    padding-inline: 1.2rem;
+    flex: 1;
+  }
+
+  /* Pure CSS 14-Day Bar Chart */
+  .gg-chart {
+    display: flex;
+    align-items: stretch;
+    gap: 0.45rem;
+    block-size: 13rem;
+    padding-block-start: 1.8rem;
+    padding-block-end: 0.25rem;
+    border-block-end: 1px solid var(--gg-line);
+  }
+
+  .gg-chart-col {
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    position: relative;
+  }
+
+  .gg-chart-track {
+    inline-size: 100%;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(244, 240, 230, 0.22) 0%, rgba(244, 240, 230, 0.55) 100%);
+    border-radius: 0.45rem 0.45rem 0.2rem 0.2rem;
+    position: relative;
+    padding-inline: 12%;
+  }
+
+  .gg-chart-bar {
+    inline-size: 100%;
+    max-inline-size: 2rem;
+    border-radius: 0.4rem 0.4rem 0.15rem 0.15rem;
+    background: linear-gradient(180deg, #1b416c 0%, #0f2b48 100%);
+    transition: background-color 0.16s ease, filter 0.16s ease, transform 0.16s ease;
+    position: relative;
+  }
+
+  .gg-chart-bar.is-zero {
+    block-size: 3px;
+    background: rgba(15, 43, 72, 0.16);
+    border-radius: 9999px;
+  }
+
+  .gg-chart-col:hover .gg-chart-bar:not(.is-zero) {
+    filter: brightness(1.18);
+    transform: scaleY(1.03);
+    transform-origin: bottom;
+  }
+
+  .gg-chart-tooltip {
+    position: absolute;
+    inset-block-end: calc(100% + 0.4rem);
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: max-content;
+    background: var(--gg-navy-deep);
+    color: #ffffff;
+    padding-block: 0.28rem;
+    padding-inline: 0.55rem;
+    border-radius: 0.45rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 10;
+    box-shadow: 0 8px 18px -6px rgba(10, 29, 55, 0.45);
+    white-space: nowrap;
+  }
+
+  .gg-chart-col:hover .gg-chart-tooltip,
+  .gg-chart-col:focus-within .gg-chart-tooltip {
+    opacity: 1;
+  }
+
+  .gg-chart-label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--gg-ink-subtle);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-inline-size: 100%;
+  }
+
+  .gg-chart-footer {
+    margin-block-start: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--gg-ink-subtle);
+  }
+
+  .gg-chart-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gg-chart-summary strong {
+    color: var(--gg-navy);
+    font-weight: 700;
+  }
+
+  /* Top Pages List */
+  .gg-top-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .gg-top-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding-block: 0.55rem;
+    padding-inline: 0.7rem;
+    border-radius: var(--gg-radius-md);
+    background: #fcfaf5;
+    border: 1px solid var(--gg-line);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .gg-top-item:hover {
+    background: var(--gg-cream-soft);
+    border-color: var(--gg-line-strong);
+  }
+
+  .gg-top-start {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-inline-size: 0;
+    flex: 1;
+  }
+
+  .gg-rank {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.45rem;
+    background: var(--gg-cream-tint);
+    color: var(--gg-navy);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gg-rank.is-first {
+    background: var(--gg-navy);
+    color: #ffffff;
+  }
+
+  .gg-top-path {
+    font-family: var(--font-family-monospace);
+    font-size: 0.78rem;
+    color: var(--gg-navy);
+    font-weight: 600;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    unicode-bidi: isolate;
+  }
+
+  a.gg-top-path:hover {
+    text-decoration: underline;
+    color: var(--gg-navy-soft);
+  }
+
+  .gg-top-count {
+    padding-block: 0.2rem;
+    padding-inline: 0.6rem;
+    border-radius: 9999px;
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    color: var(--gg-navy-deep);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .gg-empty {
+    padding-block: 2.25rem;
+    padding-inline: 1rem;
+    text-align: center;
+    color: var(--gg-ink-subtle);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .gg-empty svg {
+    color: rgba(15, 43, 72, 0.28);
+  }
+
+  /* Lower Two-Column Layout: Apps + Recent Actions */
+  .gg-main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1023px) {
+    .gg-main-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .gg-apps-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  @media (max-width: 767px) {
+    .gg-apps-stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .gg-app-card {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius-lg);
+    box-shadow: var(--gg-shadow-md);
+    overflow: hidden;
+  }
+
+  .gg-app-head {
+    background: var(--gg-cream-soft);
+    border-block-end: 1px solid var(--gg-line);
+    padding-block: 0.78rem;
+    padding-inline: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .gg-app-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gg-navy);
+    text-decoration: none;
+  }
+
+  .gg-app-title:hover {
+    color: var(--gg-navy-soft);
+  }
+
+  .gg-app-icon {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 0.55rem;
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    color: var(--gg-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gg-app-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding-block: 0.14rem;
+    padding-inline: 0.5rem;
+    border-radius: 9999px;
+    background: rgba(15, 43, 72, 0.08);
+    color: var(--gg-navy);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gg-model-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gg-model-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-block: 0.72rem;
+    padding-inline: 1.1rem;
+    border-block-end: 1px solid var(--gg-line);
+    transition: background-color 0.14s ease;
+  }
+
+  .gg-model-row:last-child {
+    border-block-end: none;
+  }
+
+  .gg-model-row:hover {
+    background: #fcfaf5;
+  }
+
+  .gg-model-name,
+  html body .gg-model-name:link,
+  html body .gg-model-name:visited {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--gg-ink);
+    text-decoration: none;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  a.gg-model-name:hover {
+    color: var(--gg-navy);
+    text-decoration: underline;
+  }
+
+  .gg-model-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .gg-act-btn,
+  html body a.gg-act-btn:link,
+  html body a.gg-act-btn:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding-block: 0.28rem;
+    padding-inline: 0.62rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    background-image: none;
+    white-space: nowrap;
+  }
+
+  .gg-act-add,
+  html body a.gg-act-add:link,
+  html body a.gg-act-add:visited {
+    background: var(--gg-navy);
+    color: #ffffff;
+    border: 1px solid var(--gg-navy);
+  }
+
+  .gg-act-add:hover,
+  html body a.gg-act-add:hover {
+    background: var(--gg-navy-soft);
+    border-color: var(--gg-navy-soft);
+    color: #ffffff;
+  }
+
+  .gg-act-change,
+  html body a.gg-act-change:link,
+  html body a.gg-act-change:visited {
+    background: var(--gg-cream-soft);
+    color: var(--gg-navy);
+    border: 1px solid var(--gg-line-strong);
+  }
+
+  .gg-act-change:hover,
+  html body a.gg-act-change:hover {
+    background: var(--gg-cream-tint);
+    color: var(--gg-navy-deep);
+  }
+
+  /* Recent Actions Sidebar */
+  .gg-action-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gg-action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding-block: 0.72rem;
+    padding-inline: 1.1rem;
+    border-block-end: 1px solid var(--gg-line);
+    transition: background-color 0.14s ease;
+  }
+
+  .gg-action-item:last-child {
+    border-block-end: none;
+  }
+
+  .gg-action-item:hover {
+    background: #fcfaf5;
+  }
+
+  .gg-action-badge {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-block-start: 0.1rem;
+  }
+
+  .gg-action-badge.is-add {
+    background: var(--gg-emerald-bg);
+    color: var(--gg-emerald);
+  }
+
+  .gg-action-badge.is-change {
+    background: var(--gg-blue-bg);
+    color: var(--gg-blue);
+  }
+
+  .gg-action-badge.is-delete {
+    background: var(--gg-crimson-bg);
+    color: var(--gg-crimson);
+  }
+
+  .gg-action-content {
+    min-inline-size: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .gg-action-object,
+  html body a.gg-action-object:link,
+  html body a.gg-action-object:visited {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--gg-navy);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a.gg-action-object:hover {
+    text-decoration: underline;
+    color: var(--gg-navy-soft);
+  }
+
+  .gg-action-meta {
+    font-size: 0.72rem;
+    color: var(--gg-ink-subtle);
+  }
+
+  @media (max-width: 639px) {
+    .gg-hero {
+      padding-block: 1.2rem;
+      padding-inline: 1.15rem;
+    }
+
+    .gg-chart {
+      gap: 0.25rem;
+      block-size: 10.5rem;
+    }
+
+    .gg-chart-label {
+      font-size: 0.58rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% get_current_language as CURRENT_LANG %}
+{% get_dashboard_stats as stats %}
+
+{% url 'admin:pages_landingstorysection_changelist' as landing_sections_url %}
+{% url 'admin:pages_siteconfig_changelist' as site_config_url %}
+{% url 'admin:collaboration_collaborationrequest_changelist' as collab_url %}
+{% url 'admin:gis_data_spatiallayer_changelist' as spatial_layers_url %}
+{% url 'admin:users_customuser_changelist' as users_url %}
+{% url 'admin:core_dailypageview_changelist' as analytics_url %}
+
+<div class="gg-dash">
+  <!-- Executive Welcome Strip & Quick Actions -->
+  <section class="gg-hero" aria-label="{% if CURRENT_LANG == 'fa' %}خلاصه مدیریت{% else %}Executive overview{% endif %}">
+    <div class="gg-hero-top">
+      <div>
+        <h1 class="gg-hero-title">
+          {% if CURRENT_LANG == "fa" %}
+            خوش آمدید، {% firstof user.get_short_name user.get_username %}
+          {% else %}
+            Welcome back, {% firstof user.get_short_name user.get_username %}
+          {% endif %}
+        </h1>
+        <p class="gg-hero-sub">
+          {% if CURRENT_LANG == "fa" %}
+            مرکز مدیریت یکپارچه محتوا، درخواست‌های همکاری، آمار بازدید و لایه‌های مکانی godlygod
+          {% else %}
+            Executive command center for content, collaboration requests, traffic analytics, and spatial layers
+          {% endif %}
+        </p>
+      </div>
+      <span class="gg-hero-date">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        {% now "Y-m-d" %}
+      </span>
+    </div>
+
+    <div class="gg-quick-actions">
+      <a href="/fa/" class="gg-pill gg-pill-primary" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>{% if CURRENT_LANG == "fa" %}سایت فارسی{% else %}View Site FA{% endif %}</span>
+      </a>
+      <a href="/en/" class="gg-pill" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+        <span>{% if CURRENT_LANG == "fa" %}سایت انگلیسی{% else %}View Site EN{% endif %}</span>
+      </a>
+      {% if landing_sections_url %}
+        <a href="{{ landing_sections_url }}" class="gg-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span>{% if CURRENT_LANG == "fa" %}بخش‌های لندینگ{% else %}Landing Sections{% endif %}</span>
+        </a>
+      {% endif %}
+      {% if site_config_url %}
+        <a href="{{ site_config_url }}" class="gg-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>{% if CURRENT_LANG == "fa" %}تنظیمات سایت{% else %}Site Config{% endif %}</span>
+        </a>
+      {% endif %}
+      {% if collab_url %}
+        <a href="{{ collab_url }}" class="gg-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+          <span>{% if CURRENT_LANG == "fa" %}درخواست‌های همکاری{% else %}Collaboration{% endif %}</span>
+          {% if stats.collab_new %}
+            <span class="gg-pill-count">{{ stats.collab_new }}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+      {% if spatial_layers_url %}
+        <a href="{{ spatial_layers_url }}" class="gg-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>{% if CURRENT_LANG == "fa" %}لایه‌های مکانی{% else %}Spatial Layers{% endif %}</span>
+        </a>
+      {% endif %}
+      {% if users_url %}
+        <a href="{{ users_url }}" class="gg-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>{% if CURRENT_LANG == "fa" %}مدیریت کاربران{% else %}Manage Users{% endif %}</span>
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 6-Card Executive KPI Grid -->
+  <section class="gg-kpi-grid" aria-label="{% if CURRENT_LANG == 'fa' %}شاخص‌های کلیدی{% else %}Key metrics{% endif %}">
+    <!-- 1. Total Visits -->
+    <{% if analytics_url %}a href="{{ analytics_url }}"{% else %}div{% endif %} class="gg-kpi-card">
+      <div class="gg-kpi-head">
+        <span class="gg-kpi-label">{% if CURRENT_LANG == "fa" %}کل بازدیدها{% else %}Total Visits{% endif %}</span>
+        <span class="gg-kpi-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+      </div>
+      <div class="gg-kpi-value">{{ stats.visits_total|default:0 }}</div>
+      <div class="gg-kpi-meta">
+        {% if CURRENT_LANG == "fa" %}۳۰ روز اخیر: {{ stats.visits_30d|default:0 }}{% else %}30d total: {{ stats.visits_30d|default:0 }}{% endif %}
+      </div>
+    </{% if analytics_url %}a{% else %}div{% endif %}>
+
+    <!-- 2. Today's Visits -->
+    <div class="gg-kpi-card is-live">
+      <div class="gg-kpi-head">
+        <span class="gg-kpi-label">{% if CURRENT_LANG == "fa" %}بازدید امروز{% else %}Today's Visits{% endif %}</span>
+        <span class="gg-kpi-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </span>
+      </div>
+      <div class="gg-kpi-value">{{ stats.visits_today|default:0 }}</div>
+      <div class="gg-kpi-meta">
+        <span class="gg-live-dot" aria-hidden="true"></span>
+        <span>{% if CURRENT_LANG == "fa" %}ثبت بدون ذخیره IP{% else %}Privacy-safe counter{% endif %}</span>
+      </div>
+    </div>
+
+    <!-- 3. Last 7 Days Visits -->
+    <div class="gg-kpi-card">
+      <div class="gg-kpi-head">
+        <span class="gg-kpi-label">{% if CURRENT_LANG == "fa" %}بازدید ۷ روز اخیر{% else %}Last 7 Days{% endif %}</span>
+        <span class="gg-kpi-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+        </span>
+      </div>
+      <div class="gg-kpi-value">{{ stats.visits_7d|default:0 }}</div>
+      <div class="gg-kpi-meta">
+        {% if CURRENT_LANG == "fa" %}کاربران ثبت‌شده: {{ stats.total_users|default:0 }}{% else %}Users: {{ stats.total_users|default:0 }}{% endif %}
+      </div>
+    </div>
+
+    <!-- 4. New Collaboration Requests -->
+    <{% if collab_url %}a href="{{ collab_url }}"{% else %}div{% endif %} class="gg-kpi-card{% if stats.collab_new %} is-highlight{% endif %}">
+      <div class="gg-kpi-head">
+        <span class="gg-kpi-label">{% if CURRENT_LANG == "fa" %}درخواست همکاری جدید{% else %}New Collab Requests{% endif %}</span>
+        <span class="gg-kpi-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </span>
+      </div>
+      <div class="gg-kpi-value">{{ stats.collab_new|default:0 }}</div>
+      <div class="gg-kpi-meta">
+        {% if CURRENT_LANG == "fa" %}مجموع درخواست‌ها: {{ stats.collab_total|default:0 }}{% else %}Total received: {{ stats.collab_total|default:0 }}{% endif %}
+      </div>
+    </{% if collab_url %}a{% else %}div{% endif %}>
+
+    <!-- 5. Published CMS Sections / Pages -->
+    <{% if landing_sections_url %}a href="{{ landing_sections_url }}"{% else %}div{% endif %} class="gg-kpi-card">
+      <div class="gg-kpi-head">
+        <span class="gg-kpi-label">{% if CURRENT_LANG == "fa" %}محتوای منتشرشده{% else %}Published CMS{% endif %}</span>
+        <span class="gg-kpi-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </span>
+      </div>
+      <div class="gg-kpi-value">{{ stats.published_sections|default:0 }}<span class="gg-kpi-sep">/</span>{{ stats.published_pages|default:0 }}</div>
+      <div class="gg-kpi-meta">
+        {% if CURRENT_LANG == "fa" %}بخش لندینگ / صفحه پویا{% else %}Sections / Dynamic pages{% endif %}
+      </div>
+    </{% if landing_sections_url %}a{% else %}div{% endif %}>
+
+    <!-- 6. Spatial Layers / Features -->
+    <{% if spatial_layers_url %}a href="{{ spatial_layers_url }}"{% else %}div{% endif %} class="gg-kpi-card">
+      <div class="gg-kpi-head">
+        <span class="gg-kpi-label">{% if CURRENT_LANG == "fa" %}داده‌های مکانی{% else %}Spatial GIS{% endif %}</span>
+        <span class="gg-kpi-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </span>
+      </div>
+      <div class="gg-kpi-value">{{ stats.spatial_layers|default:0 }}<span class="gg-kpi-sep">/</span>{{ stats.spatial_features|default:0 }}</div>
+      <div class="gg-kpi-meta">
+        {% if CURRENT_LANG == "fa" %}لایه / عارضه مکانی{% else %}Layers / Features{% endif %}
+      </div>
+    </{% if spatial_layers_url %}a{% else %}div{% endif %}>
+  </section>
+
+  <!-- 14-Day Visit Trend Chart + Top Visited Pages -->
+  <section class="gg-analytics-grid" aria-label="{% if CURRENT_LANG == 'fa' %}آمار بازدید{% else %}Traffic analytics{% endif %}">
+    <!-- Pure CSS 14-Day Bar Chart -->
+    <div class="gg-card">
+      <div class="gg-card-header">
+        <div class="gg-card-title-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <h2 class="gg-card-title">{% if CURRENT_LANG == "fa" %}روند بازدید ۱۴ روز اخیر{% else %}14-Day Visit Trend{% endif %}</h2>
+        </div>
+        <span class="gg-card-subtitle">
+          {% if CURRENT_LANG == "fa" %}تعداد بازدید روزانه (بدون کوکی){% else %}Daily HTML page views (cookie-free){% endif %}
+        </span>
+      </div>
+      <div class="gg-card-body">
+        {% if stats.daily_series %}
+          <div class="gg-chart" role="img" aria-label="{% if CURRENT_LANG == 'fa' %}نمودار بازدید ۱۴ روز اخیر{% else %}Bar chart of visits over the last 14 days{% endif %}">
+            {% for day in stats.daily_series %}
+              <div class="gg-chart-col" tabindex="0" title="{{ day.date }}: {{ day.views|default:0 }}" aria-label="{{ day.date }}: {{ day.views|default:0 }}">
+                <div class="gg-chart-tooltip">
+                  <div>{{ day.date }}</div>
+                  <div>{{ day.views|default:0 }} {% if CURRENT_LANG == "fa" %}بازدید{% else %}views{% endif %}</div>
+                </div>
+                <div class="gg-chart-track">
+                  {% if day.views %}
+                    <div class="gg-chart-bar" style="block-size: {{ day.pct|default:0 }}%; min-block-size: 4px;"></div>
+                  {% else %}
+                    <div class="gg-chart-bar is-zero"></div>
+                  {% endif %}
+                </div>
+                <span class="gg-chart-label">{{ day.label }}</span>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="gg-chart-footer">
+            <span>{% if CURRENT_LANG == "fa" %}برای دیدن تاریخ و عدد دقیق، نشانگر را روی هر ستون ببرید.{% else %}Hover or focus any bar to inspect date and exact view count.{% endif %}</span>
+            <div class="gg-chart-summary">
+              <span>{% if CURRENT_LANG == "fa" %}۷ روز:{% else %}7d:{% endif %} <strong>{{ stats.visits_7d|default:0 }}</strong></span>
+              <span>{% if CURRENT_LANG == "fa" %}۳۰ روز:{% else %}30d:{% endif %} <strong>{{ stats.visits_30d|default:0 }}</strong></span>
+            </div>
+          </div>
+        {% else %}
+          <div class="gg-empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>{% if CURRENT_LANG == "fa" %}هنوز داده بازدیدی برای نمایش نمودار ثبت نشده است.{% else %}No page view data recorded yet.{% endif %}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Top Visited Pages -->
+    <div class="gg-card">
+      <div class="gg-card-header">
+        <div class="gg-card-title-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <h2 class="gg-card-title">{% if CURRENT_LANG == "fa" %}پربازدیدترین صفحات{% else %}Top Visited Pages{% endif %}</h2>
+        </div>
+        {% if analytics_url %}
+          <a href="{{ analytics_url }}" class="gg-card-subtitle" style="text-decoration: none; font-weight: 700; color: var(--gg-navy);">
+            {% if CURRENT_LANG == "fa" %}مشاهده همه &larr;{% else %}View log &rarr;{% endif %}
+          </a>
+        {% endif %}
+      </div>
+      <div class="gg-card-body">
+        {% if stats.top_pages %}
+          <ul class="gg-top-list">
+            {% for item in stats.top_pages %}
+              <li class="gg-top-item">
+                <div class="gg-top-start">
+                  <span class="gg-rank{% if forloop.first %} is-first{% endif %}">{{ forloop.counter }}</span>
+                  {% if item.path and item.path|slice:":1" == "/" %}
+                    <a href="{{ item.path }}" class="gg-top-path" dir="ltr" target="_blank" rel="noopener" title="{{ item.path }}">{{ item.path }}</a>
+                  {% else %}
+                    <span class="gg-top-path" dir="ltr" title="{{ item.path }}">{{ item.path }}</span>
+                  {% endif %}
+                </div>
+                <span class="gg-top-count">{{ item.views|default:0 }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="gg-empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>{% if CURRENT_LANG == "fa" %}با بازدید کاربران، فهرست صفحات برتر اینجا ظاهر می‌شود.{% else %}Top pages will appear once visitors browse the site.{% endif %}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Native Django Apps & Recent Actions -->
+  <section class="gg-main-grid" aria-label="{% if CURRENT_LANG == 'fa' %}مدیریت ماژول‌ها{% else %}Administration modules{% endif %}">
+    <div id="content-main">
+      {% if app_list %}
+        <div class="gg-apps-stack">
+          {% for app in app_list %}
+            <div class="gg-app-card app-{{ app.app_label }}">
+              <div class="gg-app-head">
+                <a href="{{ app.app_url }}" class="gg-app-title" title="{% blocktranslate with name=app.name %}Models in the {{ name }} application{% endblocktranslate %}">
+                  <span class="gg-app-icon" aria-hidden="true">
+                    {% if app.app_label == "pages" %}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="9" y1="21" x2="9" y2="9"></line>
+                      </svg>
+                    {% elif app.app_label == "collaboration" %}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                      </svg>
+                    {% elif app.app_label == "gis_data" %}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                      </svg>
+                    {% elif app.app_label == "users" or app.app_label == "auth" %}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                      </svg>
+                    {% elif app.app_label == "core" %}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                      </svg>
+                    {% else %}
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                      </svg>
+                    {% endif %}
+                  </span>
+                  <span>{{ app.name }}</span>
+                </a>
+                <span class="gg-app-count">{{ app.models|length }}</span>
+              </div>
+
+              <ul class="gg-model-list">
+                {% for model in app.models %}
+                  {% with model_name=model.object_name|lower %}
+                    <li class="gg-model-row model-{{ model_name }}">
+                      {% if model.admin_url %}
+                        <a href="{{ model.admin_url }}" class="gg-model-name">{{ model.name }}</a>
+                      {% else %}
+                        <span class="gg-model-name">{{ model.name }}</span>
+                      {% endif %}
+                      <div class="gg-model-actions">
+                        {% if model.add_url %}
+                          <a href="{{ model.add_url }}" class="gg-act-btn gg-act-add">
+                            <span>+ {% translate "Add" %}</span>
+                          </a>
+                        {% endif %}
+                        {% if model.admin_url %}
+                          {% if model.view_only %}
+                            <a href="{{ model.admin_url }}" class="gg-act-btn gg-act-change">{% translate "View" %}</a>
+                          {% else %}
+                            <a href="{{ model.admin_url }}" class="gg-act-btn gg-act-change">{% translate "Change" %}</a>
+                          {% endif %}
+                        {% endif %}
+                      </div>
+                    </li>
+                  {% endwith %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="gg-card">
+          <div class="gg-empty">
+            <span>{% translate "You don’t have permission to view or edit anything." %}</span>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Recent Actions Sidebar -->
+    <aside id="recent-actions-module" class="gg-card" aria-label="{% translate 'Recent actions' %}">
+      <div class="gg-card-header">
+        <div class="gg-card-title-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <h2 class="gg-card-title">{% translate "Recent actions" %}</h2>
+        </div>
+        <span class="gg-card-subtitle">{% translate "My actions" %}</span>
+      </div>
+      {% get_admin_log 10 as admin_log for_user user %}
+      {% if admin_log %}
+        <ul class="gg-action-list">
+          {% for entry in admin_log %}
+            <li class="gg-action-item">
+              <span class="gg-action-badge {% if entry.is_addition %}is-add{% elif entry.is_change %}is-change{% elif entry.is_deletion %}is-delete{% endif %}" aria-hidden="true">
+                {% if entry.is_addition %}
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                {% elif entry.is_change %}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                {% elif entry.is_deletion %}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                {% endif %}
+              </span>
+              <div class="gg-action-content">
+                <span class="visually-hidden">
+                  {% if entry.is_addition %}{% translate "Added:" %}{% elif entry.is_change %}{% translate "Changed:" %}{% elif entry.is_deletion %}{% translate "Deleted:" %}{% endif %}
+                </span>
+                {% if entry.is_deletion or not entry.get_admin_url %}
+                  <span class="gg-action-object">{{ entry.object_repr }}</span>
+                {% else %}
+                  <a href="{{ entry.get_admin_url }}" class="gg-action-object">{{ entry.object_repr }}</a>
+                {% endif %}
+                <span class="gg-action-meta">
+                  {% if entry.content_type %}
+                    {% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}
+                  {% else %}
+                    {% translate "Unknown content" %}
+                  {% endif %}
+                </span>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="gg-empty">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>{% translate "None available" %}</span>
+        </div>
+      {% endif %}
+    </aside>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django / static / media
+backend/static_built/
+backend/staticfiles/
+backend/media/
+*.sqlite3
+*.mo
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Reference directory (separate repo, never track here)
+akj-backend/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
