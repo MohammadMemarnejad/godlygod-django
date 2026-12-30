@@ -95,12 +95,18 @@ let disposeAdaptiveMedia: (() => void) | null = null;
 function initAdaptiveMedia(): void {
   disposeAdaptiveMedia?.();
 
-  const tier = detectRenderTier();
-  document.documentElement.dataset.renderTier = String(tier);
-
   const heroStage = document.getElementById("hero-story-stage");
+  const layerL1GlobeStage = document.getElementById("layer-l1-globe-stage");
   const roadTrack = document.getElementById("road-scroll-track");
   const roadCanvas = document.getElementById("road-3d-canvas");
+
+  if (!heroStage && !layerL1GlobeStage && !(roadTrack && roadCanvas)) {
+    disposeAdaptiveMedia = null;
+    return;
+  }
+
+  const tier = detectRenderTier();
+  document.documentElement.dataset.renderTier = String(tier);
 
   if (tier < 3) {
     if (heroStage) renderMediaFallback(heroStage, tier);
@@ -111,6 +117,7 @@ function initAdaptiveMedia(): void {
   let disposed = false;
   const cleanups: Array<() => void> = [];
   let roadObserver: IntersectionObserver | null = null;
+  let layerGlobeObserver: IntersectionObserver | null = null;
 
   const registerCleanup = (fn: () => void): void => {
     if (disposed) {
@@ -125,15 +132,17 @@ function initAdaptiveMedia(): void {
     disposed = true;
     roadObserver?.disconnect();
     roadObserver = null;
+    layerGlobeObserver?.disconnect();
+    layerGlobeObserver = null;
     while (cleanups.length > 0) {
       const fn = cleanups.pop();
       fn?.();
     }
   };
 
-  // Tier 3: Big Bang splash screen once per session (skippable via button/Escape/Enter)
+  // Tier 3: Big Bang splash screen once per session (only when enabled)
   const splashSeenKey = "godlygod_bigbang_seen";
-  if (heroStage && !readSessionFlag(splashSeenKey)) {
+  if (heroStage?.dataset.bigbang === "1" && !readSessionFlag(splashSeenKey)) {
     void import("../renderers/three-bigbang")
       .then(({ mountBigBangSplash }) => {
         if (disposed) return;
@@ -168,6 +177,32 @@ function initAdaptiveMedia(): void {
         console.error("[godlygod] Failed to load InteractiveGlobe:", err);
         if (!disposed) renderMediaFallback(heroStage, 1);
       });
+  }
+
+  // Tier 3: lazy-load the same interactive Three.js globe in Layers L1 when near viewport
+  if (layerL1GlobeStage) {
+    const pins = readJsonScript<GlobePinData[]>("globe-pins-data", []);
+    let booted = false;
+    layerGlobeObserver = new IntersectionObserver(
+      (entries) => {
+        if (disposed || booted || !entries.some((e) => e.isIntersecting)) return;
+        booted = true;
+        layerGlobeObserver?.disconnect();
+        layerGlobeObserver = null;
+        void import("../renderers/three-globe")
+          .then(({ mountInteractiveGlobe }) => {
+            if (disposed) return;
+            const cleanup = mountInteractiveGlobe(layerL1GlobeStage, pins);
+            registerCleanup(cleanup);
+          })
+          .catch((err: unknown) => {
+            booted = false;
+            console.error("[godlygod] Failed to load L1 InteractiveGlobe:", err);
+          });
+      },
+      { rootMargin: "300px 0px" },
+    );
+    layerGlobeObserver.observe(layerL1GlobeStage);
   }
 
   // Tier 3: lazy-load RoadJourney 3D scene when scrolled near viewport

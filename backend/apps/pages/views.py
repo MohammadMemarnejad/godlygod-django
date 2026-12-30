@@ -1,5 +1,6 @@
 """Cached SSR views for landing story sections, about page, and dynamic CMS pages."""
 
+from django.conf import settings
 from django.core.cache import cache
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -13,6 +14,10 @@ from apps.pages.signals import (
     landing_sections_cache_key,
     nav_pages_cache_key,
 )
+
+# Temporarily hide Big Bang splash & RoadJourney 3D scene while keeping the Hero interactive globe.
+ENABLE_GLOBE = True
+ENABLE_3D = False
 
 
 def _get_nav_pages(lang: str) -> list[DynamicPage]:
@@ -70,13 +75,17 @@ def landing_view(request: HttpRequest) -> HttpResponse:
         cache.set(key, sections, CACHE_TTL_SECONDS)
 
     sections_by_key = {sec.section_key: sec for sec in sections}
+    enable_3d = bool(getattr(settings, "ENABLE_3D", ENABLE_3D))
+    enable_globe = bool(getattr(settings, "ENABLE_GLOBE", ENABLE_GLOBE or enable_3d))
     return render(
         request,
         "pages/landing.html",
         {
             "sections": sections,
             "sections_by_key": sections_by_key,
-            "globe_pins": _build_globe_pins(sections),
+            "enable_globe": enable_globe,
+            "enable_3d": enable_3d,
+            "globe_pins": _build_globe_pins(sections) if enable_globe else [],
             "nav_pages": _get_nav_pages(lang),
         },
     )
