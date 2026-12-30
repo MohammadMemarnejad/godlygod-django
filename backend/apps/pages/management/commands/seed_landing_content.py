@@ -60,7 +60,7 @@ class Command(BaseCommand):
         SiteConfig.objects.update_or_create(
             key="default",
             defaults={
-                "brand_name_fa": "خدای خوبی‌ها",
+                "brand_name_fa": "خدایی که خدایی میکند",
                 "brand_name_en": "Project MADAR",
                 "brand_subtitle_fa": "جهان شبیه‌سازی‌شده خرد و حقیقت",
                 "brand_subtitle_en": "Simulated World of Truth & Wisdom",
@@ -78,7 +78,7 @@ class Command(BaseCommand):
                     "and 3D civilizational highways."
                 ),
                 "footer_copyright_fa": (
-                    "خدای خوبی‌ها (جهان شبیه‌سازی‌شده خرد و حقیقت) — تمامی حقوق محفوظ است."
+                    "خدایی که خدایی میکند (جهان شبیه‌سازی‌شده خرد و حقیقت) — تمامی حقوق محفوظ است."
                 ),
                 "footer_copyright_en": (
                     "Project Madar (The Simulated World of Truth & Wisdom). All rights reserved."
@@ -423,7 +423,7 @@ class Command(BaseCommand):
                 1,
                 "جامعیت انسانی",
                 "Universal Belonging",
-                "خدای خوبی‌ها؛ خرد مشترک بشری",
+                "خدایی که خدایی میکند؛ خرد مشترک بشری",
                 "God of Goodness: Universal Wisdom",
                 (
                     "حقیقتی که متعلق به همه انسان‌هاست و به هیچ مذهب، نژاد یا مرزی محدود نمی‌شود؛ "

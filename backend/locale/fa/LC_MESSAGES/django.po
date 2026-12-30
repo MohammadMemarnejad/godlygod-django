@@ -1,0 +1,752 @@
+# Persian (fa) translations for godlygod.
+# Copyright (C) 2026 godlygod
+# This file is distributed under the same license as the godlygod package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: godlygod 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 13:44+0000\n"
+"PO-Revision-Date: 2026-12-30 17:15+0330\n"
+"Last-Translator: godlygod team\n"
+"Language-Team: Persian <fa@li.org>\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: apps/api/exceptions.py:31 apps/core/views.py:33 templates/500.html:11
+msgid "An unexpected server error occurred."
+msgstr "خطای غیرمنتظره‌ای در سرور رخ داد."
+
+#: apps/collaboration/forms.py:29
+msgid "First name"
+msgstr "نام"
+
+#: apps/collaboration/forms.py:30
+msgid "Last name"
+msgstr "نام خانوادگی"
+
+#: apps/collaboration/forms.py:31
+msgid "Country"
+msgstr "کشور"
+
+#: apps/collaboration/forms.py:32
+msgid "City"
+msgstr "شهر"
+
+#: apps/collaboration/forms.py:33
+msgid "Phone number"
+msgstr "شماره تماس"
+
+#: apps/collaboration/forms.py:34 apps/users/forms.py:14 apps/users/forms.py:32
+msgid "Email address"
+msgstr "نشانی ایمیل"
+
+#: apps/collaboration/forms.py:35
+msgid "Message"
+msgstr "پیام"
+
+#: apps/collaboration/models.py:12
+msgid "Enter a valid phone number (optional '+' prefix followed by digits, spaces, or hyphens)."
+msgstr "یک شماره تماس معتبر وارد کنید (پیشوند اختیاری '+' و سپس ارقام، فاصله یا خط تیره)."
+
+#: apps/collaboration/models.py:21
+msgid "New"
+msgstr "جدید"
+
+#: apps/collaboration/models.py:22
+msgid "Reviewed"
+msgstr "بررسی‌شده"
+
+#: apps/collaboration/models.py:23
+msgid "Contacted"
+msgstr "تماس گرفته‌شده"
+
+#: apps/collaboration/models.py:24
+msgid "Archived"
+msgstr "بایگانی‌شده"
+
+#: apps/collaboration/models.py:26
+msgid "first name"
+msgstr "نام"
+
+#: apps/collaboration/models.py:27
+msgid "last name"
+msgstr "نام خانوادگی"
+
+#: apps/collaboration/models.py:28
+msgid "country"
+msgstr "کشور"
+
+#: apps/collaboration/models.py:29
+msgid "city"
+msgstr "شهر"
+
+#: apps/collaboration/models.py:31
+msgid "phone number"
+msgstr "شماره تماس"
+
+#: apps/collaboration/models.py:35 apps/users/models.py:58
+msgid "email address"
+msgstr "نشانی ایمیل"
+
+#: apps/collaboration/models.py:36
+msgid "message"
+msgstr "پیام"
+
+#: apps/collaboration/models.py:39
+msgid "status"
+msgstr "وضعیت"
+
+#: apps/collaboration/models.py:46
+msgid "admin notes"
+msgstr "یادداشت مدیر"
+
+#: apps/collaboration/models.py:49
+msgid "Internal notes only; never exposed to the submitter."
+msgstr "فقط یادداشت‌های داخلی؛ هرگز به ارسال‌کننده نمایش داده نمی‌شود."
+
+#: apps/collaboration/models.py:53
+msgid "collaboration request"
+msgstr "درخواست همکاری"
+
+#: apps/collaboration/models.py:54
+msgid "collaboration requests"
+msgstr "درخواست‌های همکاری"
+
+#: apps/collaboration/views.py:39
+msgid "Thank you. Your collaboration request has been received."
+msgstr "سپاسگزاریم. درخواست همکاری شما با موفقیت ثبت شد."
+
+#: apps/core/models.py:31
+msgid "date"
+msgstr "تاریخ"
+
+#: apps/core/models.py:32
+msgid "path"
+msgstr "مسیر"
+
+#: apps/core/models.py:33
+msgid "language"
+msgstr "زبان"
+
+#: apps/core/models.py:34
+msgid "views count"
+msgstr "تعداد بازدید"
+
+#: apps/core/models.py:37
+msgid "daily page view"
+msgstr "بازدید روزانه صفحه"
+
+#: apps/core/models.py:38
+msgid "daily page views"
+msgstr "بازدیدهای روزانه صفحات"
+
+#: apps/core/views.py:13 templates/404.html:11
+msgid "The requested page was not found."
+msgstr "صفحه درخواستی یافت نشد."
+
+#: apps/core/views.py:23 templates/429.html:11
+msgid "Too many requests. Please try again later."
+msgstr "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید."
+
+#: apps/gis_data/models.py:16
+msgid "Point"
+msgstr "نقطه"
+
+#: apps/gis_data/models.py:17
+msgid "LineString"
+msgstr "خط"
+
+#: apps/gis_data/models.py:18
+msgid "Polygon"
+msgstr "چندضلعی"
+
+#: apps/gis_data/models.py:19
+msgid "MultiPolygon"
+msgstr "چندچندضلعی"
+
+#: apps/gis_data/models.py:21 apps/gis_data/models.py:57
+msgid "name"
+msgstr "نام"
+
+#: apps/gis_data/models.py:22 apps/pages/models.py:160
+msgid "description"
+msgstr "توضیحات"
+
+#: apps/gis_data/models.py:24
+msgid "layer type"
+msgstr "نوع لایه"
+
+#: apps/gis_data/models.py:29
+msgid "public"
+msgstr "عمومی"
+
+#: apps/gis_data/models.py:36
+msgid "created by"
+msgstr "ایجاد شده توسط"
+
+#: apps/gis_data/models.py:40
+msgid "spatial layer"
+msgstr "لایه مکانی"
+
+#: apps/gis_data/models.py:41
+msgid "spatial layers"
+msgstr "لایه‌های مکانی"
+
+#: apps/gis_data/models.py:55
+msgid "layer"
+msgstr "لایه"
+
+#: apps/gis_data/models.py:58
+msgid "properties"
+msgstr "ویژگی‌ها"
+
+#: apps/gis_data/models.py:60
+msgid "geometry"
+msgstr "هندسه"
+
+#: apps/gis_data/models.py:66
+msgid "spatial feature"
+msgstr "عارضه مکانی"
+
+#: apps/gis_data/models.py:67
+msgid "spatial features"
+msgstr "عوارض مکانی"
+
+#: apps/pages/models.py:18
+msgid "key"
+msgstr "کلید"
+
+#: apps/pages/models.py:19
+msgid "brand name"
+msgstr "نام برند"
+
+#: apps/pages/models.py:20
+msgid "brand subtitle"
+msgstr "زیرعنوان برند"
+
+#: apps/pages/models.py:22
+msgid "header CTA label"
+msgstr "متن دکمه اقدام هدر"
+
+#: apps/pages/models.py:25
+msgid "header CTA URL"
+msgstr "نشانی دکمه اقدام هدر"
+
+#: apps/pages/models.py:27
+msgid "footer description"
+msgstr "توضیحات فوتر"
+
+#: apps/pages/models.py:29
+msgid "footer copyright"
+msgstr "متن حق نشر فوتر"
+
+#: apps/pages/models.py:31
+msgid "footer mission"
+msgstr "متن مأموریت فوتر"
+
+#: apps/pages/models.py:33
+msgid "footer explore column title"
+msgstr "عنوان ستون کاوش فوتر"
+
+#: apps/pages/models.py:36
+msgid "footer experiences column title"
+msgstr "عنوان ستون تجربه‌ها فوتر"
+
+#: apps/pages/models.py:40
+msgid "site configuration"
+msgstr "تنظیمات سایت"
+
+#: apps/pages/models.py:41
+msgid "site configurations"
+msgstr "تنظیمات سایت"
+
+#: apps/pages/models.py:51
+msgid "Header"
+msgstr "هدر"
+
+#: apps/pages/models.py:52
+msgid "Footer — Explore"
+msgstr "فوتر — کاوش"
+
+#: apps/pages/models.py:53
+msgid "Footer — Experiences"
+msgstr "فوتر — تجربه‌ها"
+
+#: apps/pages/models.py:56
+msgid "location"
+msgstr "مکان"
+
+#: apps/pages/models.py:62 apps/pages/models.py:79 apps/pages/models.py:149
+msgid "order"
+msgstr "ترتیب"
+
+#: apps/pages/models.py:63
+msgid "label"
+msgstr "برچسب"
+
+#: apps/pages/models.py:64
+msgid "href"
+msgstr "نشانی پیوند"
+
+#: apps/pages/models.py:65 apps/pages/models.py:116 apps/pages/models.py:169
+#: apps/pages/models.py:200
+msgid "published"
+msgstr "منتشرشده"
+
+#: apps/pages/models.py:68
+msgid "navigation link"
+msgstr "پیوند ناوبری"
+
+#: apps/pages/models.py:69
+msgid "navigation links"
+msgstr "پیوندهای ناوبری"
+
+#: apps/pages/models.py:80
+msgid "section key"
+msgstr "کلید بخش"
+
+#: apps/pages/models.py:81
+msgid "badge"
+msgstr "نشان"
+
+#: apps/pages/models.py:82 apps/pages/models.py:159 apps/pages/models.py:190
+msgid "title"
+msgstr "عنوان"
+
+#: apps/pages/models.py:83
+msgid "subtitle"
+msgstr "زیرعنوان"
+
+#: apps/pages/models.py:84
+msgid "body"
+msgstr "متن اصلی"
+
+#: apps/pages/models.py:87
+msgid "Tier 3 3D asset (.glb/.gltf)"
+msgstr "فایل سه‌بعدی سطح ۳ (.glb/.gltf)"
+
+#: apps/pages/models.py:92
+msgid "Draco-compressed .glb or .gltf model (max 2 MB)."
+msgstr "مدل فشرده‌شده Draco با فرمت .glb یا .gltf (حداکثر ۲ مگابایت)."
+
+#: apps/pages/models.py:95
+msgid "Tier 3 scene config"
+msgstr "پیکربندی صحنه سطح ۳"
+
+#: apps/pages/models.py:98
+msgid "Optional camera, lighting, and scroll configuration JSON."
+msgstr "پیکربندی اختیاری JSON برای دوربین، نورپردازی و اسکرول."
+
+#: apps/pages/models.py:101
+msgid "Tier 2 video (.webm/.mp4)"
+msgstr "ویدیوی سطح ۲ (.webm/.mp4)"
+
+#: apps/pages/models.py:106
+msgid "Compressed WebM or MP4 loop (max 4 MB)."
+msgstr "ویدیوی فشرده WebM یا MP4 به صورت حلقه (حداکثر ۴ مگابایت)."
+
+#: apps/pages/models.py:109
+msgid "Tier 1 poster image (.webp/.avif)"
+msgstr "تصویر پوستر سطح ۱ (.webp/.avif)"
+
+#: apps/pages/models.py:114
+msgid "Optimized WebP or AVIF poster image (max 150 KB)."
+msgstr "تصویر پوستر بهینه‌شده WebP یا AVIF (حداکثر ۱۵۰ کیلوبایت)."
+
+#: apps/pages/models.py:119
+msgid "landing story section"
+msgstr "بخش داستانی لندینگ"
+
+#: apps/pages/models.py:120
+msgid "landing story sections"
+msgstr "بخش‌های داستانی لندینگ"
+
+#: apps/pages/models.py:131
+msgid "Stat"
+msgstr "آمار"
+
+#: apps/pages/models.py:132
+msgid "Card"
+msgstr "کارت"
+
+#: apps/pages/models.py:133
+msgid "Pillar"
+msgstr "ستون"
+
+#: apps/pages/models.py:134
+msgid "Action button"
+msgstr "دکمه اقدام"
+
+#: apps/pages/models.py:135
+msgid "Cosmic chapter"
+msgstr "فصل کیهانی"
+
+#: apps/pages/models.py:136
+msgid "Monument milestone"
+msgstr "نشان بنای تاریخی"
+
+#: apps/pages/models.py:137
+msgid "Spatial layer"
+msgstr "لایه مکانی"
+
+#: apps/pages/models.py:138
+msgid "Wisdom category"
+msgstr "دسته خرد"
+
+#: apps/pages/models.py:139
+msgid "Wisdom quote"
+msgstr "نقل‌قول خرد"
+
+#: apps/pages/models.py:140
+msgid "User experience"
+msgstr "تجربه کاربری"
+
+#: apps/pages/models.py:141
+msgid "Globe pin"
+msgstr "پین کره زمین"
+
+#: apps/pages/models.py:147
+msgid "section"
+msgstr "بخش"
+
+#: apps/pages/models.py:151
+msgid "item type"
+msgstr "نوع آیتم"
+
+#: apps/pages/models.py:157
+msgid "metric value"
+msgstr "مقدار عددی"
+
+#: apps/pages/models.py:158
+msgid "tag"
+msgstr "برچسب"
+
+#: apps/pages/models.py:161
+msgid "CTA label"
+msgstr "متن دکمه اقدام"
+
+#: apps/pages/models.py:162
+msgid "CTA href"
+msgstr "نشانی دکمه اقدام"
+
+#: apps/pages/models.py:164
+msgid "extra metadata"
+msgstr "فراداده تکمیلی"
+
+#: apps/pages/models.py:167
+msgid "Optional structured metadata (code, scale, coords, color, stats, etc.)."
+msgstr "فراداده ساختاریافته اختیاری (کد، مقیاس، مختصات، رنگ، آمار و غیره)."
+
+#: apps/pages/models.py:172
+msgid "landing story item"
+msgstr "آیتم داستانی لندینگ"
+
+#: apps/pages/models.py:173
+msgid "landing story items"
+msgstr "آیتم‌های داستانی لندینگ"
+
+#: apps/pages/models.py:184
+msgid "slug"
+msgstr "نامک"
+
+#: apps/pages/models.py:191
+msgid "content"
+msgstr "محتوا"
+
+#: apps/pages/models.py:193
+msgid "meta description"
+msgstr "توضیحات متا"
+
+#: apps/pages/models.py:198
+msgid "show in navigation"
+msgstr "نمایش در منوی ناوبری"
+
+#: apps/pages/models.py:199
+msgid "navigation order"
+msgstr "ترتیب در ناوبری"
+
+#: apps/pages/models.py:203
+msgid "dynamic page"
+msgstr "صفحه پویا"
+
+#: apps/pages/models.py:204
+msgid "dynamic pages"
+msgstr "صفحات پویا"
+
+#: apps/pages/validators.py:37
+#, python-format
+msgid "The slug '%(slug)s' is reserved and cannot be used."
+msgstr "نامک «%(slug)s» رزرو شده است و قابل استفاده نیست."
+
+#: apps/pages/validators.py:52
+#, python-format
+msgid "%(label)s must use one of the following formats: %(formats)s."
+msgstr "%(label)s باید از یکی از فرمت‌های زیر باشد: %(formats)s."
+
+#: apps/pages/validators.py:57
+#, python-format
+msgid "%(label)s exceeds the maximum allowed size of %(max_kb)s KB."
+msgstr "%(label)s بیش از حداکثر حجم مجاز (%(max_kb)s کیلوبایت) است."
+
+#: apps/users/admin.py:22
+msgid "Personal info"
+msgstr "اطلاعات شخصی"
+
+#: apps/users/admin.py:24
+msgid "Permissions"
+msgstr "دسترسی‌ها"
+
+#: apps/users/admin.py:35
+msgid "Important dates"
+msgstr "تاریخ‌های مهم"
+
+#: apps/users/forms.py:19
+msgid "Password"
+msgstr "گذرواژه"
+
+#: apps/users/forms.py:37
+msgid "Full name"
+msgstr "نام و نام خانوادگی"
+
+#: apps/users/forms.py:50
+msgid "An account with this email already exists."
+msgstr "حساب کاربری با این ایمیل از قبل وجود دارد."
+
+#: apps/users/models.py:23
+msgid "An email address is required."
+msgstr "وارد کردن نشانی ایمیل الزامی است."
+
+#: apps/users/models.py:45
+msgid "Superuser must have is_staff=True."
+msgstr "کاربر مدیر ارشد باید دارای is_staff=True باشد."
+
+#: apps/users/models.py:47
+msgid "Superuser must have is_superuser=True."
+msgstr "کاربر مدیر ارشد باید دارای is_superuser=True باشد."
+
+#: apps/users/models.py:49
+msgid "Superuser must have a password."
+msgstr "کاربر مدیر ارشد باید دارای گذرواژه باشد."
+
+#: apps/users/models.py:64
+msgid "full name"
+msgstr "نام و نام خانوادگی"
+
+#: apps/users/models.py:70
+msgid "active"
+msgstr "فعال"
+
+#: apps/users/models.py:72
+msgid "Designates whether this user should be treated as active."
+msgstr "مشخص می‌کند که آیا این کاربر فعال در نظر گرفته شود یا خیر."
+
+#: apps/users/models.py:75
+msgid "staff status"
+msgstr "وضعیت کارمند"
+
+#: apps/users/models.py:77
+msgid "Designates whether the user can log into this admin site."
+msgstr "مشخص می‌کند که آیا کاربر می‌تواند وارد پنل مدیریت شود یا خیر."
+
+#: apps/users/models.py:86
+msgid "user"
+msgstr "کاربر"
+
+#: apps/users/models.py:87
+msgid "users"
+msgstr "کاربران"
+
+#: apps/users/views.py:56
+msgid "Welcome back."
+msgstr "خوش آمدید."
+
+#: apps/users/views.py:99
+msgid "Your account has been created."
+msgstr "حساب کاربری شما ایجاد شد."
+
+#: apps/users/views.py:122
+msgid "You have been signed out."
+msgstr "با موفقیت خارج شدید."
+
+#: config/settings/base.py:140
+msgid "Persian"
+msgstr "فارسی"
+
+#: config/settings/base.py:141
+msgid "English"
+msgstr "انگلیسی"
+
+#: templates/404.html:4 templates/404.html:10
+msgid "Page not found"
+msgstr "صفحه یافت نشد"
+
+#: templates/404.html:13 templates/429.html:13 templates/500.html:13
+msgid "Back to home"
+msgstr "بازگشت به صفحه اصلی"
+
+#: templates/429.html:4 templates/429.html:10
+msgid "Too many requests"
+msgstr "تعداد درخواست‌ها بیش از حد مجاز است"
+
+#: templates/500.html:4 templates/500.html:10
+msgid "Server error"
+msgstr "خطای سرور"
+
+#: templates/admin/base_site.html:4
+msgid "godlygod CMS"
+msgstr "مدیریت محتوای godlygod"
+
+#: templates/admin/index.html:729
+msgid "Recent actions"
+msgstr "عملیات اخیر"
+
+#: templates/admin/login.html:274
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "لطفاً خطای زیر را برطرف کنید."
+msgstr[1] "لطفاً خطاهای زیر را برطرف کنید."
+
+#: templates/admin/login.html:286
+#, python-format
+msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
+msgstr "شما با نام %(username)s وارد شده‌اید، اما مجوز دسترسی به این صفحه را ندارید. آیا می‌خواهید با حساب دیگری وارد شوید؟"
+
+#: templates/admin/login.html:309
+msgid "Forgotten your password or username?"
+msgstr "گذرواژه یا نام کاربری خود را فراموش کرده‌اید؟"
+
+#: templates/admin/login.html:313
+msgid "Log in"
+msgstr "ورود"
+
+#: templates/base.html:47
+msgid "Primary"
+msgstr "اصلی"
+
+#: templates/base.html:77 templates/base.html:90
+msgid "Switch language"
+msgstr "تغییر زبان"
+
+#: templates/base.html:105 templates/base.html:150 templates/base.html:197
+#: templates/collaboration/form.html:4
+msgid "Collaborate"
+msgstr "همکاری"
+
+#: templates/base.html:114
+msgid "Toggle navigation menu"
+msgstr "باز و بسته کردن منو"
+
+#: templates/base.html:204
+msgid "Explore"
+msgstr "کاوش"
+
+#: templates/base.html:219 templates/pages/about.html:4
+#: templates/pages/about.html:10
+msgid "About"
+msgstr "درباره ما"
+
+#: templates/base.html:228
+msgid "Experiences"
+msgstr "تجربه‌ها"
+
+#: templates/collaboration/form.html:10
+msgid "Collaboration"
+msgstr "همکاری"
+
+#: templates/collaboration/form.html:13 templates/pages/about.html:22
+msgid "Collaborate with us"
+msgstr "همکاری با ما"
+
+#: templates/collaboration/form.html:16
+msgid "Share your details and message. Our team will review and get back to you."
+msgstr "اطلاعات و پیام خود را ارسال کنید. تیم ما بررسی کرده و با شما تماس خواهد گرفت."
+
+#: templates/collaboration/form.html:26
+msgid "Submit request"
+msgstr "ارسال درخواست"
+
+#: templates/pages/about.html:16
+msgid "Interactive 3D Web GIS platform — Phase 1 foundation."
+msgstr "پلتفرم وب GIS سه‌بعدی تعاملی — پایه فاز ۱."
+
+#: templates/pages/landing.html:90
+msgid "Close"
+msgstr "بستن"
+
+#: templates/pages/landing.html:109 templates/pages/landing.html:113
+msgid "Pause"
+msgstr "توقف"
+
+#: templates/pages/landing.html:110
+msgid "Play"
+msgstr "پخش"
+
+#: templates/pages/landing.html:120
+msgid "Reverse"
+msgstr "معکوس"
+
+#: templates/pages/landing.html:126
+msgid "Reset"
+msgstr "بازنشانی"
+
+#: templates/pages/landing.html:208 templates/pages/landing.html:214
+msgid "BIG BANG"
+msgstr "مه‌بانگ"
+
+#: templates/pages/landing.html:209
+msgid "ARRIVING AT EARTH"
+msgstr "رسیدن به زمین"
+
+#: templates/pages/landing.html:210
+msgid "ZOOM TO SURFACE"
+msgstr "بزرگ‌نمایی روی سطح"
+
+#: templates/pages/landing.html:211
+msgid "ROAD TRAVERSE"
+msgstr "پیمایش جاده"
+
+#: templates/pages/landing.html:212
+msgid "PASARGADAE"
+msgstr "پاسارگاد"
+
+#: templates/pages/landing.html:244
+msgid "Start from the Big Bang"
+msgstr "شروع از مه‌بانگ"
+
+#: templates/pages/landing.html:297
+msgid "Collaborate & Reserve"
+msgstr "همکاری و رزرو"
+
+#: templates/pages/landing.html:300
+msgid "Back to Big Bang"
+msgstr "بازگشت به مه‌بانگ"
+
+#: templates/pages/landing.html:571
+msgid "Content coming soon."
+msgstr "محتوا به‌زودی منتشر می‌شود."
+
+#: templates/users/account.html:4 templates/users/account.html:9
+msgid "Account"
+msgstr "حساب کاربری"
+
+#: templates/users/account.html:20
+msgid "Sign out"
+msgstr "خروج"
+
+#: templates/users/login.html:4 templates/users/login.html:9
+#: templates/users/login.html:20 templates/users/register.html:22
+msgid "Sign in"
+msgstr "ورود"
+
+#: templates/users/login.html:25 templates/users/register.html:4
+#: templates/users/register.html:9
+msgid "Create an account"
+msgstr "ایجاد حساب کاربری"
+
+#: templates/users/register.html:17
+msgid "Register"
+msgstr "ثبت‌نام"

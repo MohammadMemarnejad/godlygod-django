@@ -31,7 +31,7 @@ def test_seed_landing_content_is_idempotent_and_renders_full_parity(client: Clie
     fa_resp = client.get("/fa/")
     assert fa_resp.status_code == 200
     assert b'dir="rtl"' in fa_resp.content
-    assert "خدای خوبی‌ها".encode() in fa_resp.content
+    assert "خدایی که خدایی میکند".encode() in fa_resp.content
     assert b'id="globe-pins-data"' in fa_resp.content
     assert b'id="hero-story-stage"' in fa_resp.content
     assert b'id="road-3d-canvas"' not in fa_resp.content

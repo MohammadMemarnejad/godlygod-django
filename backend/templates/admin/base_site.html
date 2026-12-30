@@ -5,76 +5,130 @@
 
 {% block dark-mode-vars %}{% endblock %}
 
-{% block branding %}
+{% block header %}
 {% get_current_language as CURRENT_LANG %}
-<div id="site-name">
-  <a href="{% url 'admin:index' %}" class="gg-admin-brand">
-    <span class="gg-admin-mark" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9"></circle>
-        <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
-        <path d="M3.5 9h17"></path>
-        <path d="M3.5 15h17"></path>
-      </svg>
-    </span>
-    <span class="gg-admin-brand-text">
-      <span class="gg-admin-wordmark">godlygod</span>
-      <span class="gg-admin-badge">{% if CURRENT_LANG == "fa" %}مدیریت{% else %}CMS{% endif %}</span>
-    </span>
-  </a>
-</div>
+{% url 'admin:index' as nav_index_url %}
+{% url 'admin:pages_siteconfig_changelist' as nav_siteconfig_url %}
+{% url 'admin:pages_navigationlink_changelist' as nav_navlink_url %}
+{% url 'admin:pages_landingstorysection_changelist' as nav_sections_url %}
+{% url 'admin:pages_dynamicpage_changelist' as nav_pages_url %}
+{% url 'admin:collaboration_collaborationrequest_changelist' as nav_collab_url %}
+{% url 'admin:gis_data_spatiallayer_changelist' as nav_gis_url %}
+{% url 'admin:users_customuser_changelist' as nav_users_url %}
+{% url 'admin:core_dailypageview_changelist' as nav_analytics_url %}
+
+<header id="header" class="gg-topbar">
+  <div class="gg-topbar-inner">
+    <!-- Row 1: Brand & Global Actions -->
+    <div class="gg-topbar-row">
+      <div id="branding" class="gg-branding">
+        <a href="{{ nav_index_url }}" class="gg-brand-link">
+          <span class="gg-brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
+              <path d="M3.5 9h17"></path>
+              <path d="M3.5 15h17"></path>
+            </svg>
+          </span>
+          <span class="gg-brand-text">
+            <span class="gg-brand-overline">
+              {% if CURRENT_LANG == "fa" %}پنل مدیریت محتوا{% else %}Content Management{% endif %}
+            </span>
+            <span class="gg-brand-title">godlygod</span>
+          </span>
+        </a>
+      </div>
+
+      {% if has_permission %}
+      <div id="user-tools" class="gg-topbar-actions">
+        <div class="gg-lang-switch" role="group" aria-label="{% if CURRENT_LANG == 'fa' %}انتخاب زبان{% else %}Language{% endif %}">
+          <a href="/fa/admin/" class="gg-lang-pill{% if CURRENT_LANG == 'fa' %} is-active{% endif %}">FA</a>
+          <a href="/en/admin/" class="gg-lang-pill{% if CURRENT_LANG == 'en' %} is-active{% endif %}">EN</a>
+        </div>
+
+        <a href="/{{ CURRENT_LANG|default:'fa' }}/" class="gg-top-btn gg-hide-mobile" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>{% if CURRENT_LANG == "fa" %}دیدن سایت{% else %}View site{% endif %}</span>
+        </a>
+
+        <form id="logout-form" method="post" action="{% url 'admin:logout' %}" class="gg-logout-form">
+          {% csrf_token %}
+          <button type="submit" class="gg-top-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>{% if CURRENT_LANG == "fa" %}خروج{% else %}Log out{% endif %}</span>
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Row 2: Horizontal Pill-Tab Navigation -->
+    {% if has_permission %}
+    <nav class="gg-pill-nav" aria-label="{% if CURRENT_LANG == 'fa' %}بخش‌های پنل مدیریت{% else %}Admin sections{% endif %}">
+      <a href="{{ nav_index_url }}" class="gg-nav-pill{% if request.path == nav_index_url %} is-active{% endif %}">
+        {% if CURRENT_LANG == "fa" %}پیشخوان{% else %}Dashboard{% endif %}
+      </a>
+      {% if nav_siteconfig_url %}
+        <a href="{{ nav_siteconfig_url }}" class="gg-nav-pill{% if nav_siteconfig_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}سایت{% else %}Site{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_navlink_url %}
+        <a href="{{ nav_navlink_url }}" class="gg-nav-pill{% if nav_navlink_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}منو و ناوبری{% else %}Navigation{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_sections_url %}
+        <a href="{{ nav_sections_url }}" class="gg-nav-pill{% if nav_sections_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}بخش‌های لندینگ{% else %}Landing Sections{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_pages_url %}
+        <a href="{{ nav_pages_url }}" class="gg-nav-pill{% if nav_pages_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}صفحات پویا{% else %}Dynamic Pages{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_collab_url %}
+        <a href="{{ nav_collab_url }}" class="gg-nav-pill{% if nav_collab_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}درخواست‌های همکاری{% else %}Collaboration{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_gis_url %}
+        <a href="{{ nav_gis_url }}" class="gg-nav-pill{% if nav_gis_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}لایه‌های مکانی{% else %}Spatial Layers{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_users_url %}
+        <a href="{{ nav_users_url }}" class="gg-nav-pill{% if nav_users_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}کاربران{% else %}Users{% endif %}
+        </a>
+      {% endif %}
+      {% if nav_analytics_url %}
+        <a href="{{ nav_analytics_url }}" class="gg-nav-pill{% if nav_analytics_url in request.path %} is-active{% endif %}">
+          {% if CURRENT_LANG == "fa" %}آمار بازدید{% else %}Analytics{% endif %}
+        </a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</header>
 {% endblock %}
 
-{% block usertools %}
-{% if has_permission %}
-{% get_current_language as CURRENT_LANG %}
-<div id="user-tools" class="gg-user-tools">
-  <span class="gg-welcome-pill">
-    <span class="gg-status-dot" aria-hidden="true"></span>
-    <strong>{% firstof user.get_short_name user.get_username %}</strong>
-  </span>
-  <div class="gg-header-actions">
-    <a href="/{{ CURRENT_LANG|default:'fa' }}/" class="gg-hdr-btn" target="_blank" rel="noopener">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-        <polyline points="15 3 21 3 21 9"></polyline>
-        <line x1="10" y1="14" x2="21" y2="3"></line>
-      </svg>
-      <span>{% if CURRENT_LANG == "fa" %}مشاهده سایت{% else %}View site{% endif %}</span>
-    </a>
-    <div class="gg-lang-switch" role="group" aria-label="{% if CURRENT_LANG == 'fa' %}انتخاب زبان{% else %}Language{% endif %}">
-      <a href="/fa/admin/" class="gg-lang-pill{% if CURRENT_LANG == 'fa' %} is-active{% endif %}">FA</a>
-      <a href="/en/admin/" class="gg-lang-pill{% if CURRENT_LANG == 'en' %} is-active{% endif %}">EN</a>
-    </div>
-    {% if user.has_usable_password %}
-      <a href="{% url 'admin:password_change' %}" class="gg-hdr-btn gg-hdr-btn-ghost">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span>{% translate "Change password" %}</span>
-      </a>
-    {% endif %}
-    <form id="logout-form" method="post" action="{% url 'admin:logout' %}" class="gg-logout-form">
-      {% csrf_token %}
-      <button type="submit" class="gg-hdr-btn gg-hdr-btn-ghost">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-        <span>{% translate "Log out" %}</span>
-      </button>
-    </form>
-  </div>
-</div>
-{% endif %}
-{% endblock %}
+{% block nav-sidebar %}{% endblock %}
 
 {% block extrahead %}
 {{ block.super }}
 <style>
-  /* godlygod Executive Cream & Navy Design System (Logical Properties Only) */
+  /* godlygod Editorial Cream & Navy CMS Design System (Logical Properties Only) */
   :root,
   html[data-theme="light"],
   html[data-theme="dark"],
@@ -83,29 +137,32 @@
 
     --gg-navy: #0f2b48;
     --gg-navy-deep: #0a1d37;
-    --gg-navy-mid: #15325b;
-    --gg-navy-soft: #1b416c;
-    --gg-cream: #f7f4ec;
-    --gg-cream-soft: #f4f0e6;
-    --gg-cream-tint: #ede7db;
+    --gg-navy-mid: #16375e;
+    --gg-navy-soft: #1d446f;
+    --gg-cream: #faf7f0;
+    --gg-cream-soft: #f5f1e6;
+    --gg-cream-tint: #efebe0;
     --gg-surface: #ffffff;
-    --gg-ink: #0f172a;
+    --gg-border: #e7e3d8;
+    --gg-border-strong: #d6d0c1;
+    --gg-ink: #0f1f33;
     --gg-ink-body: #334155;
-    --gg-ink-muted: #475569;
-    --gg-ink-subtle: #64748b;
-    --gg-line: rgba(15, 43, 72, 0.11);
-    --gg-line-strong: rgba(15, 43, 72, 0.2);
-    --gg-shadow-sm: 0 2px 10px -4px rgba(10, 29, 55, 0.08);
-    --gg-shadow-md: 0 14px 34px -20px rgba(10, 29, 55, 0.18);
-    --gg-radius-md: 0.75rem;
-    --gg-radius-lg: 1rem;
-    --gg-radius-xl: 1.25rem;
-    --gg-emerald: #047857;
-    --gg-emerald-bg: #ecfdf5;
+    --gg-ink-muted: #5c6675;
+    --gg-ink-subtle: #788291;
+    --gg-shadow-xs: 0 1px 2px rgba(15, 43, 72, 0.04);
+    --gg-shadow-sm: 0 4px 16px -8px rgba(15, 43, 72, 0.08);
+    --gg-radius-md: 0.75rem;   /* 12px inputs */
+    --gg-radius-lg: 1rem;      /* 16px inner cards */
+    --gg-radius-xl: 1.5rem;    /* 24px outer section cards */
+    --gg-emerald: #166534;
+    --gg-emerald-bg: #eaf5ee;
+    --gg-emerald-border: #cce5d5;
     --gg-amber: #92400e;
-    --gg-amber-bg: #fffbeb;
-    --gg-crimson: #991b1b;
-    --gg-crimson-bg: #fef2f2;
+    --gg-amber-bg: #fef7e6;
+    --gg-amber-border: #f3dfb3;
+    --gg-rose: #b42318;
+    --gg-rose-bg: #fef3f2;
+    --gg-rose-border: #fecdca;
     --gg-blue: #1d4ed8;
     --gg-blue-bg: #eff6ff;
 
@@ -119,21 +176,21 @@
     --body-quiet-color: var(--gg-ink-muted);
     --body-medium-color: var(--gg-ink-body);
     --body-loud-color: var(--gg-navy-deep);
-    --header-color: var(--gg-cream);
-    --header-branding-color: #ffffff;
-    --header-bg: var(--gg-navy);
-    --header-link-color: var(--gg-cream-soft);
+    --header-color: var(--gg-ink);
+    --header-branding-color: var(--gg-navy);
+    --header-bg: var(--gg-cream);
+    --header-link-color: var(--gg-navy);
     --breadcrumbs-fg: var(--gg-ink-muted);
     --breadcrumbs-link-fg: var(--gg-navy);
-    --breadcrumbs-bg: var(--gg-cream-soft);
+    --breadcrumbs-bg: transparent;
     --link-fg: var(--gg-navy);
     --link-hover-color: var(--gg-navy-soft);
     --link-selected-fg: var(--gg-navy-mid);
-    --hairline-color: var(--gg-line);
-    --border-color: var(--gg-line-strong);
+    --hairline-color: var(--gg-border);
+    --border-color: var(--gg-border-strong);
     --darkened-bg: var(--gg-cream-soft);
     --selected-bg: var(--gg-cream-tint);
-    --selected-row: #f6f2e9;
+    --selected-row: #f7f3ea;
     --button-fg: #ffffff;
     --button-bg: var(--gg-navy);
     --button-hover-bg: var(--gg-navy-soft);
@@ -141,17 +198,21 @@
     --default-button-hover-bg: var(--gg-navy-soft);
     --close-button-bg: #475569;
     --close-button-hover-bg: #334155;
-    --delete-button-bg: var(--gg-crimson);
-    --delete-button-hover-bg: #7f1d1d;
-    --error-fg: var(--gg-crimson);
+    --delete-button-bg: var(--gg-rose-bg);
+    --delete-button-hover-bg: #fee4e2;
+    --error-fg: var(--gg-rose);
     --message-success-bg: var(--gg-emerald-bg);
     --message-warning-bg: var(--gg-amber-bg);
-    --message-error-bg: var(--gg-crimson-bg);
+    --message-error-bg: var(--gg-rose-bg);
     --object-tools-fg: #ffffff;
     --object-tools-bg: var(--gg-navy);
     --object-tools-hover-bg: var(--gg-navy-soft);
     --font-family-primary: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif;
     --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
   }
 
   html,
@@ -160,8 +221,9 @@
     color: var(--gg-ink);
     font-family: var(--font-family-primary);
     font-size: 14px;
-    line-height: 1.55;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    margin: 0;
   }
 
   html body button,
@@ -171,159 +233,105 @@
     font-family: var(--font-family-primary);
   }
 
-  /* Header Bar */
-  html body #header {
+  /* Hide Django's default sidebar toggle since we use top pill tabs */
+  html body .toggle-nav-sidebar,
+  html body #nav-sidebar {
+    display: none !important;
+  }
+
+  /* Sticky Translucent Two-Row Top Header */
+  html body #header.gg-topbar {
     position: sticky;
     inset-block-start: 0;
     z-index: 40;
-    background: linear-gradient(135deg, var(--gg-navy-deep) 0%, var(--gg-navy) 55%, var(--gg-navy-mid) 100%);
-    color: var(--gg-cream);
-    border-block-end: 1px solid rgba(247, 244, 236, 0.14);
-    box-shadow: 0 8px 28px -14px rgba(10, 29, 55, 0.45);
-    padding-block: 0.7rem;
-    padding-inline: 1.5rem;
-    min-block-size: 3.75rem;
+    display: block;
+    background: rgba(250, 247, 240, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-block-end: 1px solid var(--gg-border);
+    box-shadow: none;
+    color: var(--gg-ink);
+    padding-block: 0.75rem 0.65rem;
+    padding-inline: 1rem;
+  }
+
+  .gg-topbar-inner {
+    max-inline-size: 1080px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .gg-topbar-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    flex-wrap: wrap;
   }
 
-  html body #branding {
+  html body #branding.gg-branding {
     display: flex;
     align-items: center;
+    float: none;
+    margin: 0;
   }
 
-  .gg-admin-brand {
+  .gg-brand-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.65rem;
     text-decoration: none;
-    color: #ffffff;
+    color: var(--gg-navy-deep);
   }
 
-  .gg-admin-mark {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.65rem;
+  .gg-brand-mark {
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    border-radius: 0.7rem;
+    background: var(--gg-navy);
+    color: var(--gg-cream);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(247, 244, 236, 0.12);
-    border: 1px solid rgba(247, 244, 236, 0.24);
-    color: var(--gg-cream);
     flex-shrink: 0;
   }
 
-  .gg-admin-brand-text {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
+  .gg-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
   }
 
-  .gg-admin-wordmark {
-    font-size: 1.15rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #ffffff;
-  }
-
-  .gg-admin-badge {
+  .gg-brand-overline {
     font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding-block: 0.15rem;
-    padding-inline: 0.5rem;
-    border-radius: 9999px;
-    background: var(--gg-cream);
-    color: var(--gg-navy);
+    font-weight: 600;
+    color: var(--gg-navy-soft);
+    opacity: 0.85;
   }
 
-  /* Header User Tools */
-  html body #user-tools,
-  html body .gg-user-tools {
+  .gg-brand-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--gg-navy-deep);
+    letter-spacing: -0.02em;
+  }
+
+  /* Header Actions */
+  html body #user-tools.gg-topbar-actions {
+    position: static;
+    float: none;
     inset: auto;
     margin: 0;
     padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.65rem;
-    flex-wrap: wrap;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    text-transform: none;
-    text-align: end;
-  }
-
-  .gg-welcome-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding-block: 0.32rem;
-    padding-inline: 0.7rem;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(247, 244, 236, 0.16);
-    color: var(--gg-cream);
-  }
-
-  .gg-status-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 9999px;
-    background: #34d399;
-    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
-    flex-shrink: 0;
-  }
-
-  .gg-header-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-
-  .gg-hdr-btn,
-  html body #user-tools a.gg-hdr-btn,
-  html body #logout-form button.gg-hdr-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding-block: 0.38rem;
-    padding-inline: 0.75rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    border: 1px solid rgba(247, 244, 236, 0.22);
-    background: rgba(247, 244, 236, 0.14);
-    color: #ffffff;
-    cursor: pointer;
-    box-shadow: none;
-    transition: background-color 0.18s ease, border-color 0.18s ease;
-    border-block-end: 1px solid rgba(247, 244, 236, 0.22);
-  }
-
-  .gg-hdr-btn:hover,
-  html body #user-tools a.gg-hdr-btn:hover,
-  html body #logout-form button.gg-hdr-btn:hover {
-    background: rgba(247, 244, 236, 0.24);
-    border-color: rgba(247, 244, 236, 0.42);
-    color: #ffffff;
-    transform: none;
-  }
-
-  .gg-hdr-btn-ghost,
-  html body #user-tools a.gg-hdr-btn-ghost,
-  html body #logout-form button.gg-hdr-btn-ghost {
-    background: transparent;
-    border-color: rgba(247, 244, 236, 0.18);
-    color: var(--gg-cream-soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--gg-ink);
   }
 
   .gg-logout-form {
@@ -331,45 +339,126 @@
     margin: 0;
   }
 
+  .gg-top-btn,
+  html body #user-tools a.gg-top-btn,
+  html body #logout-form button.gg-top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-block: 0.42rem;
+    padding-inline: 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-border);
+    color: var(--gg-navy);
+    cursor: pointer;
+    box-shadow: var(--gg-shadow-xs);
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .gg-top-btn:hover,
+  html body #user-tools a.gg-top-btn:hover,
+  html body #logout-form button.gg-top-btn:hover {
+    background: var(--gg-cream-soft);
+    border-color: var(--gg-border-strong);
+    color: var(--gg-navy-deep);
+    transform: none;
+  }
+
   .gg-lang-switch {
     display: inline-flex;
     align-items: center;
-    padding: 0.15rem;
+    padding: 0.16rem;
     border-radius: 9999px;
-    background: rgba(10, 29, 55, 0.45);
-    border: 1px solid rgba(247, 244, 236, 0.16);
+    background: var(--gg-cream-soft);
+    border: 1px solid var(--gg-border);
   }
 
   html body #user-tools .gg-lang-pill {
-    padding-block: 0.2rem;
-    padding-inline: 0.52rem;
+    padding-block: 0.22rem;
+    padding-inline: 0.55rem;
     border-radius: 9999px;
     font-size: 0.6875rem;
     font-weight: 700;
-    color: rgba(247, 244, 236, 0.78);
+    color: var(--gg-ink-muted);
     text-decoration: none;
     border: none;
     line-height: 1.2;
-    transition: background-color 0.16s ease, color 0.16s ease;
   }
 
   html body #user-tools .gg-lang-pill:hover {
-    color: #ffffff;
-  }
-
-  html body #user-tools .gg-lang-pill.is-active {
-    background: var(--gg-cream);
     color: var(--gg-navy);
   }
 
-  /* Breadcrumbs Bar */
-  html body div.breadcrumbs {
-    background: var(--gg-cream-soft);
-    color: var(--gg-ink-muted);
-    border-block-end: 1px solid var(--gg-line);
-    padding-block: 0.65rem;
-    padding-inline: 1.5rem;
+  html body #user-tools .gg-lang-pill.is-active {
+    background: var(--gg-navy);
+    color: #ffffff;
+  }
+
+  /* Horizontal Pill-Tab Bar */
+  .gg-pill-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-block-end: 0.1rem;
+    scrollbar-width: none;
+  }
+
+  .gg-pill-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .gg-nav-pill,
+  html body .gg-nav-pill:link,
+  html body .gg-nav-pill:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0.42rem;
+    padding-inline: 1rem;
+    border-radius: 9999px;
     font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--gg-surface);
+    color: var(--gg-ink-body);
+    border: 1px solid var(--gg-border);
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    flex-shrink: 0;
+  }
+
+  html body .gg-nav-pill:hover {
+    background: var(--gg-cream-soft);
+    border-color: var(--gg-border-strong);
+    color: var(--gg-navy-deep);
+  }
+
+  html body .gg-nav-pill.is-active,
+  html body .gg-nav-pill.is-active:link,
+  html body .gg-nav-pill.is-active:visited {
+    background: var(--gg-navy);
+    border-color: var(--gg-navy);
+    color: #ffffff;
+    box-shadow: 0 2px 8px -2px rgba(15, 43, 72, 0.28);
+  }
+
+  /* Breadcrumbs (Minimal Editorial) */
+  html body div.breadcrumbs {
+    background: transparent;
+    color: var(--gg-ink-subtle);
+    border: none;
+    padding-block: 0.9rem 0;
+    padding-inline: 1rem;
+    max-inline-size: 1080px;
+    margin-inline: auto;
+    font-size: 0.78rem;
     text-align: start;
   }
 
@@ -381,205 +470,340 @@
   }
 
   html body div.breadcrumbs a:hover {
-    color: var(--gg-navy-soft);
     text-decoration: underline;
   }
 
-  /* Main Container & Content */
+  /* Centered Workspace Container */
   html body #container {
     background: var(--gg-cream);
     min-block-size: 100vh;
+    display: block;
   }
 
   html body #main.main {
     background: var(--gg-cream);
+    display: block;
+  }
+
+  html body #content-start {
+    max-inline-size: 1080px;
+    margin-inline: auto;
+    padding: 0;
   }
 
   html body #content {
-    padding-block: 1.5rem;
-    padding-inline: 1.5rem;
-    max-inline-size: 1440px;
+    padding-block: 1.25rem 3rem;
+    padding-inline: 1rem;
+    max-inline-size: 1080px;
     margin-inline: auto;
   }
 
   html body #content h1 {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: var(--gg-navy-deep);
     letter-spacing: -0.02em;
-    margin-block-end: 1rem;
+    margin-block: 0 1rem;
   }
 
   html body #content h2 {
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--gg-navy);
   }
 
-  /* Nav Sidebar (sub-pages) */
-  html body #nav-sidebar {
-    background: #fbf9f4;
-    border-inline-end: 1px solid var(--gg-line);
-    padding-inline: 0.65rem;
-    padding-block: 0.75rem;
-  }
-
-  html body #nav-filter {
-    border-radius: var(--gg-radius-md);
-    border: 1px solid var(--gg-line-strong);
-    background: var(--gg-surface);
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem;
-    margin-block-end: 0.75rem;
-    color: var(--gg-ink);
-  }
-
-  html body #nav-sidebar .module {
-    box-shadow: none;
-    border-radius: var(--gg-radius-md);
-    margin-block-end: 0.75rem;
-  }
-
-  html body #nav-sidebar .current-model {
-    background: var(--gg-cream-tint);
-  }
-
-  html body #nav-sidebar .current-model a {
-    color: var(--gg-navy-deep);
-    font-weight: 700;
-  }
-
-  html body .toggle-nav-sidebar {
-    background: var(--gg-cream-soft);
-    color: var(--gg-navy);
-    border-inline-end: 1px solid var(--gg-line);
-    border-block-start: none;
-    border-block-end: none;
-    border-inline-start: none;
-  }
-
-  html body .toggle-nav-sidebar:hover,
-  html body .toggle-nav-sidebar:focus {
-    background: var(--gg-cream-tint);
-  }
-
-  /* Executive Cards, Modules, Fieldsets & Changelists */
+  /* Editorial Cards: Outer Section Containers & Inner Cards */
   html body .module,
   html body #changelist,
   html body #changelist-filter,
   html body fieldset.aligned,
-  html body .inline-group .tabular,
+  html body .inline-group .tabular {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-border);
+    border-radius: var(--gg-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--gg-shadow-xs);
+    margin-block-end: 1.15rem;
+  }
+
   html body .inline-group .inline-related {
     background: var(--gg-surface);
-    border: 1px solid var(--gg-line);
+    border: 1px solid var(--gg-border);
     border-radius: var(--gg-radius-lg);
     overflow: hidden;
-    box-shadow: var(--gg-shadow-md);
+    box-shadow: none;
+    margin-block-end: 0.9rem;
   }
 
   html body .module caption,
   html body .module h2,
-  html body .inline-group h2,
+  html body fieldset.aligned > h2,
+  html body .inline-group > h2,
   html body #changelist-filter h2 {
     background: var(--gg-cream-soft);
-    color: var(--gg-navy);
+    color: var(--gg-navy-deep);
     font-weight: 700;
     font-size: 0.875rem;
-    letter-spacing: 0.01em;
-    border-block-end: 1px solid var(--gg-line);
-    padding-block: 0.72rem;
-    padding-inline: 1rem;
+    border-block-end: 1px solid var(--gg-border);
+    padding-block: 0.8rem;
+    padding-inline: 1.25rem;
     text-align: start;
+    letter-spacing: 0;
+    margin: 0;
   }
 
-  html body .module caption a:link,
-  html body .module caption a:visited,
-  html body .module h2 a:link,
-  html body .module h2 a:visited {
+  html body .inline-related h3 {
+    background: #fcfaf5;
     color: var(--gg-navy);
-    text-decoration: none;
+    border-block-end: 1px solid var(--gg-border);
+    padding-block: 0.6rem;
+    padding-inline: 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin: 0;
   }
 
-  html body .module ul,
-  html body .module ol {
-    margin-inline-start: 1.25rem;
-    margin-inline-end: 0;
-  }
-
-  /* Changelist Layout & Toolbar */
-  html body #toolbar {
-    background: var(--gg-cream-soft);
+  /* Changelist Layout (override Django default side-filter margins) */
+  html body #changelist {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    background: transparent;
     border: none;
-    border-block-end: 1px solid var(--gg-line);
-    padding-block: 0.85rem;
+    box-shadow: none;
+  }
+
+  html body #changelist.filtered .results,
+  html body #changelist.filtered .paginator,
+  html body #changelist.filtered .actions,
+  html body #changelist.filtered #toolbar {
+    margin-inline-end: 0 !important;
+    margin-inline-start: 0 !important;
+  }
+
+  html body #changelist .changelist-form-container {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-border);
+    border-radius: var(--gg-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--gg-shadow-xs);
+    inline-size: 100%;
+    margin: 0 !important;
+  }
+
+  html body .change-list .filtered .results,
+  html body .change-list .filtered .paginator,
+  html body .filtered #toolbar,
+  html body .filtered div.xfull {
+    margin-inline-end: 0 !important;
+  }
+
+  html body #changelist-form {
+    overflow-x: auto;
+  }
+
+  html body .inline-group {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin-block-start: 1.5rem;
+  }
+
+  html body .inline-group > h2 {
+    border: 1px solid var(--gg-border);
+    border-radius: var(--gg-radius-lg);
+    margin-block-end: 0.9rem;
+    background: var(--gg-cream-soft);
+  }
+
+  html body .inline-group .inline-related {
+    padding-block-end: 0.25rem;
+  }
+
+  html body .inline-group .inline-related .module {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin-block-end: 0;
+  }
+
+  html body .inline-group .add-row a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-block: 0.45rem;
     padding-inline: 1rem;
+    border-radius: 9999px;
+    background: var(--gg-cream-soft);
+    border: 1px solid var(--gg-border-strong);
+    color: var(--gg-navy);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-decoration: none;
+    margin-block: 0.4rem;
+  }
+
+  html body .inline-group .add-row a:hover {
+    background: var(--gg-cream-tint);
+    border-color: var(--gg-navy);
+  }
+
+  html body .ui-tabs .ui-tabs-nav {
+    background: transparent;
+    border: none;
+    display: flex;
+    gap: 0.35rem;
+    padding: 0;
+    margin-block-end: 0.8rem;
+  }
+
+  html body .ui-tabs .ui-tabs-nav li {
+    border: none;
+    background: transparent;
+    margin: 0;
+  }
+
+  html body .ui-tabs .ui-tabs-nav li a {
+    border-radius: 9999px;
+    padding-block: 0.32rem;
+    padding-inline: 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--gg-cream-soft);
+    color: var(--gg-ink-body);
+    border: 1px solid var(--gg-border);
+  }
+
+  html body .ui-tabs .ui-tabs-nav li.ui-tabs-active a {
+    background: var(--gg-navy);
+    border-color: var(--gg-navy);
+    color: #ffffff;
+  }
+
+  html body #toolbar {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-border);
+    border-radius: var(--gg-radius-lg);
+    padding-block: 0.75rem;
+    padding-inline: 1rem;
+    margin-block-end: 0.85rem;
+  }
+
+  html body #toolbar form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  html body #toolbar #searchbar {
+    flex: 1;
+    min-inline-size: 12rem;
+    border-radius: 9999px;
+    padding-block: 0.48rem;
+    padding-inline: 0.95rem;
   }
 
   html body #changelist .actions {
-    background: #fcfaf6;
-    border-block-end: 1px solid var(--gg-line);
-    padding-block: 0.7rem;
-    padding-inline: 1rem;
+    background: #fcfaf5;
+    border-block-end: 1px solid var(--gg-border);
+    padding-block: 0.65rem;
+    padding-inline: 1.1rem;
     color: var(--gg-ink-body);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
   }
 
   html body #changelist .paginator {
-    background: #fcfaf6;
-    border-block-start: 1px solid var(--gg-line);
-    padding-block: 0.7rem;
-    padding-inline: 1rem;
+    background: #fcfaf5;
+    border-block-start: 1px solid var(--gg-border);
+    padding-block: 0.75rem;
+    padding-inline: 1.15rem;
     color: var(--gg-ink-muted);
     font-variant-numeric: tabular-nums;
   }
 
+  /* Filter Panel — Clean Horizontal Card below or beside */
   html body #changelist-filter {
-    margin-inline-start: 1.25rem;
-    margin-inline-end: 0;
-    border-inline: 1px solid var(--gg-line);
+    position: static;
+    inline-size: auto;
+    margin: 1rem 0 0;
+    border-radius: var(--gg-radius-lg);
+    border: 1px solid var(--gg-border);
+    background: var(--gg-surface);
+    padding-block-end: 0.75rem;
   }
 
   html body #changelist-filter h3,
   html body #changelist-filter details summary {
     color: var(--gg-navy);
     font-weight: 700;
-    padding-inline: 0.9rem;
+    font-size: 0.8rem;
+    padding-inline: 1.1rem;
+    margin-block: 0.75rem 0.35rem;
   }
 
   html body #changelist-filter ul {
-    padding-inline: 0.9rem;
-    margin-inline: 0;
+    padding-inline: 1.1rem;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+  }
+
+  html body #changelist-filter li {
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+
+  html body #changelist-filter li a {
+    display: inline-flex;
+    padding-block: 0.25rem;
+    padding-inline: 0.7rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--gg-cream-soft);
+    color: var(--gg-ink-body);
+    text-decoration: none;
+    border: 1px solid var(--gg-border);
   }
 
   html body #changelist-filter li.selected {
-    border-inline-start: 3px solid var(--gg-navy);
-    border-inline-end: none;
-    padding-inline-start: 0.65rem;
-    padding-inline-end: 0.4rem;
-    margin-inline-start: -0.9rem;
-    margin-inline-end: 0;
-    background: var(--gg-cream-soft);
-    border-start-end-radius: 0.375rem;
-    border-end-end-radius: 0.375rem;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
   }
 
   html body #changelist-filter li.selected a {
-    color: var(--gg-navy);
-    font-weight: 700;
+    background: var(--gg-navy);
+    border-color: var(--gg-navy);
+    color: #ffffff;
   }
 
   /* Tables */
+  html body table {
+    border-collapse: collapse;
+    inline-size: 100%;
+  }
+
   html body th {
     text-align: start;
   }
 
   html body table thead th {
-    background: var(--gg-cream-soft);
-    color: var(--gg-navy);
+    background: #fcfaf5;
+    color: var(--gg-ink-muted);
     font-weight: 700;
-    font-size: 0.78rem;
-    border-block-end: 1px solid var(--gg-line-strong);
-    padding-block: 0.7rem;
-    padding-inline: 0.85rem;
+    font-size: 0.76rem;
+    border-block-end: 1px solid var(--gg-border);
+    padding-block: 0.72rem;
+    padding-inline: 1rem;
   }
 
   html body table thead th a:link,
@@ -589,17 +813,23 @@
 
   html body table tbody th,
   html body table tbody td {
-    padding-block: 0.7rem;
-    padding-inline: 0.85rem;
-    border-block-end: 1px solid var(--gg-line);
+    padding-block: 0.85rem;
+    padding-inline: 1rem;
+    border-block-end: 1px solid var(--gg-border);
     vertical-align: middle;
     color: var(--gg-ink-body);
+    font-size: 0.84rem;
+  }
+
+  html body table tbody tr:last-child th,
+  html body table tbody tr:last-child td {
+    border-block-end: none;
   }
 
   html body table tbody th a:link,
   html body table tbody th a:visited {
-    color: var(--gg-navy);
-    font-weight: 600;
+    color: var(--gg-navy-deep);
+    font-weight: 700;
     text-decoration: none;
   }
 
@@ -608,28 +838,30 @@
     text-decoration: underline;
   }
 
-  html body .row1 {
-    background: var(--gg-surface);
-  }
-
+  html body .row1,
   html body .row2 {
-    background: #fcfaf5;
+    background: var(--gg-surface);
   }
 
   html body table tbody tr:hover td,
   html body table tbody tr:hover th {
-    background: #f5f1e8;
+    background: #fcfaf5;
   }
 
-  /* Buttons & Object Tools */
+  /* Pill Buttons & Object Tools */
   html body .object-tools {
-    margin-block-end: 1rem;
-    margin-block-start: 0;
+    margin-block: 0 1rem;
+    padding: 0;
+    float: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
   }
 
   html body .object-tools li {
-    margin-inline-start: 0.5rem;
-    margin-inline-end: 0;
+    margin: 0;
+    float: none;
   }
 
   html body .button,
@@ -639,20 +871,21 @@
   html body a.button,
   html body .object-tools a:link,
   html body .object-tools a:visited {
-    border-radius: var(--gg-radius-md);
+    border-radius: 9999px;
     font-weight: 600;
-    font-size: 0.8125rem;
-    padding-block: 0.58rem;
+    font-size: 0.8rem;
+    padding-block: 0.52rem;
     padding-inline: 1.15rem;
-    border: 1px solid transparent;
+    border: 1px solid var(--gg-navy);
     background: var(--gg-navy);
     color: #ffffff;
-    box-shadow: var(--gg-shadow-sm);
+    box-shadow: none;
     cursor: pointer;
-    transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
     text-decoration: none;
     text-transform: none;
     letter-spacing: 0;
+    background-image: none;
   }
 
   html body .button:hover,
@@ -662,50 +895,88 @@
   html body a.button:hover,
   html body .object-tools a:hover {
     background: var(--gg-navy-soft);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 18px -8px rgba(15, 43, 72, 0.35);
+    border-color: var(--gg-navy-soft);
+    color: #ffffff;
   }
 
-  html body .button.default,
-  html body input[type="submit"].default,
-  html body .submit-row input.default {
-    background: var(--gg-navy);
-    color: #ffffff;
+  /* Secondary buttons in submit row */
+  html body .submit-row input:not(.default) {
+    background: var(--gg-surface);
+    color: var(--gg-navy);
+    border-color: var(--gg-border-strong);
+  }
+
+  html body .submit-row input:not(.default):hover {
+    background: var(--gg-cream-soft);
+    color: var(--gg-navy-deep);
+    border-color: var(--gg-navy);
   }
 
   html body .submit-row {
     background: var(--gg-surface);
-    border: 1px solid var(--gg-line);
-    border-radius: var(--gg-radius-lg);
-    padding-block: 0.9rem;
+    border: 1px solid var(--gg-border);
+    border-radius: var(--gg-radius-xl);
+    padding-block: 0.85rem;
     padding-inline: 1.25rem;
-    box-shadow: var(--gg-shadow-md);
+    box-shadow: var(--gg-shadow-xs);
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
     margin-block-start: 1.25rem;
   }
 
+  /* Soft Rose Destructive Button (damizistan style) */
   html body .submit-row a.deletelink,
   html body .deletelink-box a.deletelink {
-    border-radius: var(--gg-radius-md);
-    padding-block: 0.58rem;
-    padding-inline: 1.15rem;
-    background: var(--gg-crimson);
-    color: #ffffff;
+    border-radius: 9999px;
+    padding-block: 0.48rem;
+    padding-inline: 1.1rem;
+    background: var(--gg-rose-bg);
+    color: var(--gg-rose);
+    border: 1px solid var(--gg-rose-border);
     margin-inline-start: auto;
     margin-inline-end: 0;
     line-height: 1.3;
     block-size: auto;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-decoration: none;
   }
 
   html body .submit-row a.deletelink:hover,
   html body .deletelink-box a.deletelink:hover {
-    background: #7f1d1d;
+    background: #fee4e2;
+    border-color: #fda29b;
+    color: #912018;
   }
 
-  /* Inputs, Selects & Textareas */
+  /* Form Fields & Rounded Inputs */
+  html body .form-row {
+    border-block-end: 1px solid var(--gg-border);
+    padding-block: 0.95rem;
+    padding-inline: 1.25rem;
+  }
+
+  html body fieldset.aligned .form-row:last-child {
+    border-block-end: none;
+  }
+
+  html body .aligned label {
+    color: var(--gg-navy-deep);
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding-inline-end: 1rem;
+    padding-inline-start: 0;
+  }
+
+  html body .aligned .help,
+  html body .help {
+    color: var(--gg-ink-subtle);
+    font-size: 0.74rem;
+    margin-block-start: 0.3rem;
+  }
+
   html body input[type="text"],
   html body input[type="password"],
   html body input[type="email"],
@@ -718,17 +989,29 @@
   html body .vTextField,
   html body .vLargeTextField {
     border-radius: var(--gg-radius-md);
-    border: 1px solid var(--gg-line-strong);
+    border: 1px solid var(--gg-border-strong);
     background-color: var(--gg-surface);
     color: var(--gg-ink);
-    padding-block: 0.52rem;
-    padding-inline: 0.8rem;
-    font-size: 0.875rem;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    padding-block: 0.56rem;
+    padding-inline: 0.85rem;
+    font-size: 0.85rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  html body textarea,
+  html body .vLargeTextField {
+    inline-size: 100%;
+    max-inline-size: 46rem;
+    min-block-size: 5.5rem;
+    line-height: 1.65;
+  }
+
+  html body .vTextField {
+    max-inline-size: 36rem;
   }
 
   html body select {
-    padding-block: 0.45rem;
+    padding-block: 0.48rem;
     min-block-size: 2.35rem;
   }
 
@@ -737,123 +1020,101 @@
   html body select:focus {
     outline: none;
     border-color: var(--gg-navy);
-    box-shadow: 0 0 0 3px rgba(15, 43, 72, 0.13);
+    box-shadow: 0 0 0 3px rgba(15, 43, 72, 0.12);
   }
 
-  html body .form-row {
-    border-block-end: 1px solid var(--gg-line);
-    padding-block: 0.9rem;
-    padding-inline: 1.1rem;
-  }
-
-  html body fieldset.aligned .form-row:last-child {
-    border-block-end: none;
-  }
-
-  html body .aligned label {
-    color: var(--gg-navy);
-    font-weight: 600;
-    padding-inline-end: 1rem;
-    padding-inline-start: 0;
-  }
-
-  /* Django Messages */
+  /* Messages & Notices */
   html body ul.messagelist {
     padding: 0;
-    margin-block: 0.75rem 0;
-    margin-inline: 1.5rem;
+    margin-block: 0.9rem 0;
+    margin-inline: auto;
+    max-inline-size: 1080px;
+    padding-inline: 1rem;
   }
 
   html body ul.messagelist li {
-    border-radius: var(--gg-radius-md);
-    margin-block: 0.5rem;
-    margin-inline: 0;
-    padding-block: 0.75rem;
+    border-radius: var(--gg-radius-lg);
+    margin-block: 0.45rem;
+    padding-block: 0.72rem;
     padding-inline: 1rem;
-    border: 1px solid var(--gg-line);
-    border-inline-start: 4px solid var(--gg-navy);
+    border: 1px solid var(--gg-border);
     background: var(--gg-surface);
     color: var(--gg-ink);
-    font-weight: 500;
-    box-shadow: var(--gg-shadow-sm);
+    font-weight: 600;
+    font-size: 0.82rem;
+    box-shadow: var(--gg-shadow-xs);
     background-image: none;
   }
 
   html body ul.messagelist li.success {
     background: var(--gg-emerald-bg);
-    border-color: rgba(4, 120, 87, 0.22);
-    border-inline-start-color: var(--gg-emerald);
-    color: #065f46;
+    border-color: var(--gg-emerald-border);
+    color: var(--gg-emerald);
   }
 
   html body ul.messagelist li.warning {
     background: var(--gg-amber-bg);
-    border-color: rgba(146, 64, 14, 0.22);
-    border-inline-start-color: var(--gg-amber);
-    color: #78350f;
+    border-color: var(--gg-amber-border);
+    color: var(--gg-amber);
   }
 
   html body ul.messagelist li.error {
-    background: var(--gg-crimson-bg);
-    border-color: rgba(153, 27, 27, 0.22);
-    border-inline-start-color: var(--gg-crimson);
-    color: #7f1d1d;
+    background: var(--gg-rose-bg);
+    border-color: var(--gg-rose-border);
+    color: var(--gg-rose);
   }
 
-  /* Error Notices */
   html body .errornote {
-    border-radius: var(--gg-radius-md);
-    background: var(--gg-crimson-bg);
-    border: 1px solid rgba(153, 27, 27, 0.24);
-    border-inline-start: 4px solid var(--gg-crimson);
-    color: #7f1d1d;
-    padding-block: 0.7rem;
+    border-radius: var(--gg-radius-lg);
+    background: var(--gg-rose-bg);
+    border: 1px solid var(--gg-rose-border);
+    color: var(--gg-rose);
+    padding-block: 0.72rem;
     padding-inline: 1rem;
     background-image: none;
+    font-weight: 600;
   }
 
   html body ul.errorlist {
-    margin-block-end: 0.5rem;
-    padding-block: 0.4rem;
+    margin-block-end: 0.45rem;
+    padding-block: 0.38rem;
     padding-inline: 0.75rem;
-    border-radius: 0.5rem;
-    background: var(--gg-crimson-bg);
-    color: var(--gg-crimson);
-    font-size: 0.8125rem;
-    border: 1px solid rgba(153, 27, 27, 0.18);
+    border-radius: var(--gg-radius-md);
+    background: var(--gg-rose-bg);
+    color: var(--gg-rose);
+    font-size: 0.8rem;
+    border: 1px solid var(--gg-rose-border);
   }
 
   /* Footer */
   html body #footer {
-    padding-block: 1.25rem;
-    padding-inline: 1.5rem;
+    padding-block: 1.5rem 2rem;
+    padding-inline: 1rem;
     text-align: center;
     color: var(--gg-ink-subtle);
     font-size: 0.75rem;
   }
 
-  /* Responsive Header */
-  @media (max-width: 767px) {
-    html body #header {
-      padding-inline: 1rem;
-      gap: 0.75rem;
+  /* Mobile Polish */
+  @media (max-width: 639px) {
+    .gg-hide-mobile {
+      display: none !important;
     }
 
     html body #content {
-      padding-block: 1rem;
-      padding-inline: 1rem;
+      padding-block: 1rem 2rem;
     }
 
-    html body #user-tools,
-    html body .gg-user-tools {
-      justify-content: flex-start;
-      text-align: start;
+    html body .aligned label {
+      display: block;
+      inline-size: auto;
+      margin-block-end: 0.35rem;
+    }
+
+    html body .vTextField,
+    html body .vLargeTextField {
       inline-size: 100%;
-    }
-
-    html body #changelist-filter {
-      margin-inline-start: 0;
-      margin-block-start: 1rem;
+      max-inline-size: none;
     }
   }
 </style>

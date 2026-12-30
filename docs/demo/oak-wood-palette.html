@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پالت رنگ چوب بلوط + پیش‌نمایش وب‌سایت</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #FAF8F5;
+      --card: #FFFFFF;
+      --foreground: #231C16;
+      --muted-foreground: #6B5E52;
+      --border: #E3DBD2;
+      --primary: #765431;
+      --primary-foreground: #FAF6F0;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+    .wood-grain {
+      background-image:
+        repeating-linear-gradient(
+          92deg,
+          rgba(0, 0, 0, 0.04) 0px,
+          rgba(0, 0, 0, 0.04) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        repeating-linear-gradient(
+          89deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 3px,
+          transparent 3px,
+          transparent 17px
+        ),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(0, 0, 0, 0.06) 100%
+        );
+    }
+    .copy-toast {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .swatch-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .swatch-card:hover {
+      transform: translateY(-2px);
+    }
+    .mock-transition {
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+    }
+    .selector-pill.is-active {
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground);
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6 md:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--border)]">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)]">
+          <span id="headerDot" class="w-2.5 h-2.5 rounded-full inline-block mock-transition" style="background-color: #C19A6B;"></span>
+          مرجع رنگ‌های طبیعی چوب بلوط (Oak Wood)
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">پالت رنگ و پیش‌نمایش زنده وب‌سایت</h1>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          هر رنگ بلوط را انتخاب کنید تا ظاهر یک وب‌سایت ساده بلافاصله با همان رنگ بازطراحی شود.
+        </p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="inline-flex items-center p-1 rounded-lg bg-[var(--card)] border border-[var(--border)] self-start sm:self-auto">
+        <button id="btnFlat" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+          رنگ ساده
+        </button>
+        <button id="btnGrain" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          بافت چوب
+        </button>
+      </div>
+    </header>
+
+    <!-- Quick Color Picker Strip -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold">انتخاب سریع رنگ برای پیش‌نمایش وب‌سایت</h2>
+        <span id="activeColorLabel" class="text-xs text-[var(--muted-foreground)] font-mono">بلوط عسلی / طلایی — #C19A6B</span>
+      </div>
+      <div id="quickPicker" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+    </section>
+
+    <!-- Live Simple Website Mockup -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <h2 class="text-base font-semibold">پیش‌نمایش ساده وب‌سایت با رنگ انتخاب‌شده</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">هدر، هیرو، دکمه‌ها، کارت‌ها و فوتر به‌صورت خودکار با طیف‌های هماهنگ همان رنگ ساخته می‌شوند.</p>
+        </div>
+        <button id="copyThemeCssBtn" type="button"
+          class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:opacity-90 cursor-pointer transition-opacity font-medium">
+          کپی متغیرهای CSS تم
+        </button>
+      </div>
+
+      <!-- Browser Frame -->
+      <div class="rounded-2xl overflow-hidden border border-[var(--border)] shadow-sm">
+        <!-- Browser Top Bar -->
+        <div class="bg-[var(--card)] border-b border-[var(--border)] px-4 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full opacity-40 bg-[var(--foreground)]"></span>
+            <span class="w-2.5 h-2.5 rounded-full opacity-30 bg-[var(--foreground)]"></span>
+            <span class="w-2.5 h-2.5 rounded-full opacity-20 bg-[var(--foreground)]"></span>
+          </div>
+          <div class="flex-1 max-w-xs mx-auto px-3 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-center text-xs text-[var(--muted-foreground)] font-mono truncate" dir="ltr">
+            oak-studio.ir
+          </div>
+          <div id="mockPaletteDots" class="flex items-center gap-1"></div>
+        </div>
+
+        <!-- Actual Website Mockup -->
+        <div id="mockSite" class="mock-transition">
+          <!-- Navbar -->
+          <div id="mockNav" class="mock-transition px-5 sm:px-8 py-4 flex items-center justify-between gap-4 border-b">
+            <div class="flex items-center gap-2.5">
+              <div id="mockLogo" class="mock-transition w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm">
+                ب
+              </div>
+              <span class="font-bold text-sm sm:text-base">استودیو بلوط</span>
+            </div>
+            <nav class="hidden sm:flex items-center gap-5 text-xs font-medium opacity-80">
+              <span>خانه</span>
+              <span>محصولات</span>
+              <span>درباره ما</span>
+              <span>تماس</span>
+            </nav>
+            <button id="mockNavCta" type="button" class="mock-transition px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-default">
+              شروع همکاری
+            </button>
+          </div>
+
+          <!-- Hero Section -->
+          <div id="mockHero" class="mock-transition px-5 sm:px-8 py-10 sm:py-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-7 space-y-4">
+                <span id="mockBadge" class="mock-transition inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium">
+                  پالت زنده چوب بلوط
+                </span>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                  سادگی و گرمای طبیعی در طراحی وب‌سایت شما
+                </h3>
+                <p id="mockHeroText" class="text-sm leading-relaxed opacity-85 max-w-lg">
+                  این یک نمونه ساده از صفحه اصلی یک وب‌سایت است که رنگ اصلی، پس‌زمینه، حاشیه‌ها و دکمه‌های آن بر اساس رنگ بلوط انتخابی شما تنظیم شده‌اند.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <button id="mockPrimaryBtn" type="button" class="mock-transition px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm cursor-default">
+                    مشاهده نمونه‌کارها
+                  </button>
+                  <button id="mockSecondaryBtn" type="button" class="mock-transition px-5 py-2.5 rounded-xl text-sm font-semibold border cursor-default">
+                    تماس با ما
+                  </button>
+                </div>
+              </div>
+
+              <!-- Visual Accent Card -->
+              <div class="md:col-span-5">
+                <div id="mockFeaturePanel" class="mock-transition rounded-2xl p-5 border space-y-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold opacity-90">مشخصات رنگ فعلی</span>
+                    <span id="mockHexChip" class="font-mono text-xs px-2 py-0.5 rounded-md" dir="ltr">#C19A6B</span>
+                  </div>
+                  <div id="mockSwatchBlock" class="mock-transition h-24 rounded-xl border flex items-end p-3">
+                    <span id="mockSwatchName" class="text-xs font-semibold">بلوط عسلی / طلایی</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div id="mockMini1" class="mock-transition rounded-lg p-2 border">
+                      <div class="opacity-70">اصلی</div>
+                      <div id="miniHex1" class="font-mono mt-0.5" dir="ltr">#C19A6B</div>
+                    </div>
+                    <div id="mockMini2" class="mock-transition rounded-lg p-2 border">
+                      <div class="opacity-70">روشن</div>
+                      <div id="miniHex2" class="font-mono mt-0.5" dir="ltr">#F7F2EC</div>
+                    </div>
+                    <div id="mockMini3" class="mock-transition rounded-lg p-2 border">
+                      <div class="opacity-70">تیره</div>
+                      <div id="miniHex3" class="font-mono mt-0.5" dir="ltr">#3D2E1E</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Simple Feature Cards -->
+          <div id="mockCardsWrap" class="mock-transition px-5 sm:px-8 pb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="mock-card mock-transition rounded-xl p-4 border space-y-2">
+              <div class="mock-card-icon mock-transition w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold">۰۱</div>
+              <div class="font-bold text-sm">طراحی مینیمال</div>
+              <p class="text-xs opacity-75 leading-relaxed">چیدمان تمیز با تمرکز روی خوانایی و حس آرامش رنگ‌های طبیعی.</p>
+            </div>
+            <div class="mock-card mock-transition rounded-xl p-4 border space-y-2">
+              <div class="mock-card-icon mock-transition w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold">۰۲</div>
+              <div class="font-bold text-sm">کنتراست متعادل</div>
+              <p class="text-xs opacity-75 leading-relaxed">رنگ متن و دکمه‌ها به‌صورت هوشمند برای خوانایی مناسب تنظیم می‌شود.</p>
+            </div>
+            <div class="mock-card mock-transition rounded-xl p-4 border space-y-2">
+              <div class="mock-card-icon mock-transition w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold">۰۳</div>
+              <div class="font-bold text-sm">آماده برای پیاده‌سازی</div>
+              <p class="text-xs opacity-75 leading-relaxed">متغیرهای CSS این تم را می‌توانید با یک کلیک کپی و استفاده کنید.</p>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <footer id="mockFooter" class="mock-transition px-5 sm:px-8 py-4 border-t flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium">© ۱۴۰۵ استودیو بلوط</span>
+            <span class="opacity-80">ساخته‌شده با پالت زنده رنگ چوب بلوط</span>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Oak Shades Grid -->
+    <section class="space-y-3 pt-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-semibold">همه طیف‌های چوب بلوط (کلیک برای انتخاب و کپی)</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">کلیک روی رنگ = تغییر پیش‌نمایش | کلیک روی کد = کپی</span>
+      </div>
+      <div id="shadesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+      class="copy-toast fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shadow-lg pointer-events-none opacity-0 translate-y-2 z-50">
+      کپی شد!
+    </div>
+  </div>
+
+  <script>
+    const oakShades = [
+      {
+        nameFa: 'هایلایت / رگه روشن',
+        nameEn: 'Bleached Oak',
+        hex: '#E6D7C4',
+        note: 'بسیار روشن و گرم، مناسب پس‌زمینه یا هایلایت'
+      },
+      {
+        nameFa: 'بلوط سفید / روشن',
+        nameEn: 'White / Light Oak',
+        hex: '#D8B589',
+        note: 'مدرن، دلباز و اسکاندیناویایی'
+      },
+      {
+        nameFa: 'بلوط طبیعی / خنثی',
+        nameEn: 'Natural Oak',
+        hex: '#BDA58B',
+        note: 'متعادل، کم‌اشباع، نزدیک به چوب خام'
+      },
+      {
+        nameFa: 'بلوط عسلی / طلایی',
+        nameEn: 'Golden / Honey Oak',
+        hex: '#C19A6B',
+        note: 'پرکاربردترین کد کلاسیک چوب بلوط'
+      },
+      {
+        nameFa: 'بلوط قرمز',
+        nameEn: 'Red Oak',
+        hex: '#9E6B47',
+        note: 'گرم با ته‌مایه مسی و متمایل به قرمز'
+      },
+      {
+        nameFa: 'بلوط قهوه‌ای سنتی',
+        nameEn: 'Traditional Brown Oak',
+        hex: '#765431',
+        note: 'روستیک، کلاسیک و مناسب مبلمان یا حاشیه'
+      },
+      {
+        nameFa: 'بلوط متوسط / تنه درخت',
+        nameEn: 'Medium / Tree Oak',
+        hex: '#674928',
+        note: 'عمیق و سنگین، مناسب رگه‌های چوب'
+      },
+      {
+        nameFa: 'بلوط تیره',
+        nameEn: 'Dark Oak',
+        hex: '#55342B',
+        note: 'آنتیک، لوکس با ته‌مایه قهوه‌ای-قرمز'
+      }
+    ];
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)]
+        .map((x) => x.toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase();
+    }
+
+    function mixHex(hex1, hex2, weight) {
+      const c1 = hexToRgb(hex1);
+      const c2 = hexToRgb(hex2);
+      const w = Math.max(0, Math.min(1, weight));
+      return rgbToHex(
+        c1.r * (1 - w) + c2.r * w,
+        c1.g * (1 - w) + c2.g * w,
+        c1.b * (1 - w) + c2.b * w
+      );
+    }
+
+    function hexToHsl(hex) {
+      let { r, g, b } = hexToRgb(hex);
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return {
+        h: Math.round(h * 360),
+        s: Math.round(s * 100),
+        l: Math.round(l * 100)
+      };
+    }
+
+    function getContrastText(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.58 ? '#241B14' : '#FAF6F0';
+    }
+
+    let selectedIndex = 3; // Golden / Honey Oak (#C19A6B)
+    let grainEnabled = false;
+    let currentThemeVars = {};
+
+    function deriveTheme(baseHex) {
+      const bg = mixHex(baseHex, '#FFFFFF', 0.90);
+      const surface = mixHex(baseHex, '#FFFFFF', 0.78);
+      const cardBg = mixHex(baseHex, '#FFFFFF', 0.95);
+      const border = mixHex(baseHex, '#FFFFFF', 0.60);
+      const dark = mixHex(baseHex, '#1C140E', 0.62);
+      const primaryText = getContrastText(baseHex);
+      const darkText = getContrastText(dark);
+
+      return {
+        primary: baseHex,
+        primaryText,
+        bg,
+        surface,
+        cardBg,
+        border,
+        dark,
+        darkText,
+        text: dark
+      };
+    }
+
+    function applyWebsiteTheme() {
+      const shade = oakShades[selectedIndex];
+      const theme = deriveTheme(shade.hex);
+      currentThemeVars = theme;
+
+      document.getElementById('headerDot').style.backgroundColor = theme.primary;
+      document.getElementById('activeColorLabel').textContent = `${shade.nameFa} — ${shade.hex}`;
+
+      // Browser bar dots
+      const dotsWrap = document.getElementById('mockPaletteDots');
+      dotsWrap.innerHTML = [theme.bg, theme.surface, theme.primary, theme.dark]
+        .map((c) => `<span class="w-3 h-3 rounded-full border border-[var(--border)]" style="background-color:${c}" title="${c}"></span>`)
+        .join('');
+
+      // Mock site container
+      const mockSite = document.getElementById('mockSite');
+      mockSite.style.backgroundColor = theme.bg;
+      mockSite.style.color = theme.text;
+
+      // Nav
+      const mockNav = document.getElementById('mockNav');
+      mockNav.style.backgroundColor = theme.cardBg;
+      mockNav.style.borderColor = theme.border;
+
+      const mockLogo = document.getElementById('mockLogo');
+      mockLogo.style.backgroundColor = theme.primary;
+      mockLogo.style.color = theme.primaryText;
+
+      const mockNavCta = document.getElementById('mockNavCta');
+      mockNavCta.style.backgroundColor = theme.dark;
+      mockNavCta.style.color = theme.darkText;
+
+      // Hero
+      const mockBadge = document.getElementById('mockBadge');
+      mockBadge.style.backgroundColor = theme.surface;
+      mockBadge.style.color = theme.dark;
+
+      const mockPrimaryBtn = document.getElementById('mockPrimaryBtn');
+      mockPrimaryBtn.style.backgroundColor = theme.primary;
+      mockPrimaryBtn.style.color = theme.primaryText;
+
+      const mockSecondaryBtn = document.getElementById('mockSecondaryBtn');
+      mockSecondaryBtn.style.backgroundColor = theme.cardBg;
+      mockSecondaryBtn.style.borderColor = theme.border;
+      mockSecondaryBtn.style.color = theme.dark;
+
+      // Right panel inside Hero
+      const mockFeaturePanel = document.getElementById('mockFeaturePanel');
+      mockFeaturePanel.style.backgroundColor = theme.cardBg;
+      mockFeaturePanel.style.borderColor = theme.border;
+
+      const mockHexChip = document.getElementById('mockHexChip');
+      mockHexChip.style.backgroundColor = theme.surface;
+      mockHexChip.style.color = theme.dark;
+      mockHexChip.textContent = shade.hex;
+
+      const mockSwatchBlock = document.getElementById('mockSwatchBlock');
+      mockSwatchBlock.style.backgroundColor = theme.primary;
+      mockSwatchBlock.style.borderColor = theme.border;
+      mockSwatchBlock.style.color = theme.primaryText;
+      mockSwatchBlock.classList.toggle('wood-grain', grainEnabled);
+      document.getElementById('mockSwatchName').textContent = `${shade.nameFa} (${shade.nameEn})`;
+
+      const miniStyles = [
+        { id: 'mockMini1', hexId: 'miniHex1', val: theme.primary, bg: theme.primary, fg: theme.primaryText },
+        { id: 'mockMini2', hexId: 'miniHex2', val: theme.surface, bg: theme.surface, fg: theme.dark },
+        { id: 'mockMini3', hexId: 'miniHex3', val: theme.dark, bg: theme.dark, fg: theme.darkText }
+      ];
+      miniStyles.forEach((m) => {
+        const el = document.getElementById(m.id);
+        el.style.backgroundColor = m.bg;
+        el.style.color = m.fg;
+        el.style.borderColor = theme.border;
+        document.getElementById(m.hexId).textContent = m.val;
+      });
+
+      // Cards
+      document.querySelectorAll('.mock-card').forEach((card) => {
+        card.style.backgroundColor = theme.cardBg;
+        card.style.borderColor = theme.border;
+      });
+      document.querySelectorAll('.mock-card-icon').forEach((icon) => {
+        icon.style.backgroundColor = theme.surface;
+        icon.style.color = theme.dark;
+      });
+
+      // Footer
+      const mockFooter = document.getElementById('mockFooter');
+      mockFooter.style.backgroundColor = theme.dark;
+      mockFooter.style.color = theme.darkText;
+      mockFooter.style.borderColor = theme.border;
+    }
+
+    function renderQuickPicker() {
+      const wrap = document.getElementById('quickPicker');
+      wrap.innerHTML = '';
+      oakShades.forEach((shade, idx) => {
+        const isActive = idx === selectedIndex;
+        const fg = getContrastText(shade.hex);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `selector-pill rounded-lg p-2 border border-[var(--border)] flex flex-col items-start justify-between h-16 cursor-pointer transition-all ${grainEnabled ? 'wood-grain' : ''} ${isActive ? 'is-active' : ''}`;
+        btn.style.backgroundColor = shade.hex;
+        btn.style.color = fg;
+        btn.innerHTML = `
+          <span class="text-xs font-semibold truncate w-full text-right">${shade.nameFa.split('/')[0].trim()}</span>
+          <span class="font-mono text-xs opacity-85" dir="ltr">${shade.hex}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedIndex = idx;
+          renderQuickPicker();
+          renderShades();
+          applyWebsiteTheme();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderShades() {
+      const grid = document.getElementById('shadesGrid');
+      grid.innerHTML = '';
+
+      oakShades.forEach((shade, idx) => {
+        const isActive = idx === selectedIndex;
+        const rgb = hexToRgb(shade.hex);
+        const rgbStr = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+        const hsl = hexToHsl(shade.hex);
+        const hslStr = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
+        const fg = getContrastText(shade.hex);
+
+        const card = document.createElement('article');
+        card.className = `swatch-card bg-[var(--card)] rounded-xl overflow-hidden flex flex-col border-2 ${isActive ? 'border-[var(--primary)] shadow-md' : 'border-[var(--border)]'}`;
+
+        card.innerHTML = `
+          <button type="button"
+            class="swatch-preview w-full h-24 p-3 flex items-end justify-between cursor-pointer border-b border-[var(--border)] ${grainEnabled ? 'wood-grain' : ''}"
+            style="background-color: ${shade.hex}; color: ${fg};"
+            title="کلیک برای اعمال در پیش‌نمایش وب‌سایت">
+            <span class="font-mono text-sm font-semibold tracking-wide" dir="ltr">${shade.hex}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: rgba(0,0,0,0.18); color: #FAF6F0;">
+              ${isActive ? 'انتخاب‌شده' : 'انتخاب'}
+            </span>
+          </button>
+          <div class="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+            <div class="space-y-0.5">
+              <h3 class="text-sm font-semibold">${shade.nameFa}</h3>
+              <p class="text-xs text-[var(--muted-foreground)]" dir="ltr" style="text-align: right;">${shade.nameEn}</p>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${shade.note}</p>
+            <div class="pt-2 border-t border-[var(--border)] space-y-1 text-xs font-mono">
+              <button type="button" data-copy="${shade.hex}"
+                class="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-[var(--background)] transition-colors cursor-pointer">
+                <span class="text-[var(--muted-foreground)]">HEX</span>
+                <span dir="ltr">${shade.hex}</span>
+              </button>
+              <button type="button" data-copy="rgb(${rgbStr})"
+                class="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-[var(--background)] transition-colors cursor-pointer">
+                <span class="text-[var(--muted-foreground)]">RGB</span>
+                <span dir="ltr">${rgbStr}</span>
+              </button>
+              <button type="button" data-copy="hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)"
+                class="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-[var(--background)] transition-colors cursor-pointer">
+                <span class="text-[var(--muted-foreground)]">HSL</span>
+                <span dir="ltr">${hslStr}</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('.swatch-preview').addEventListener('click', () => {
+          selectedIndex = idx;
+          renderQuickPicker();
+          renderShades();
+          applyWebsiteTheme();
+          showToast(`تم وب‌سایت تغییر کرد: ${shade.nameFa}`);
+        });
+
+        card.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyText(btn.dataset.copy);
+          });
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 1700);
+    }
+
+    function copyText(value, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(() => {
+          showToast(`کپی شد: ${label || value}`);
+        }).catch(() => fallbackCopy(value, label));
+      } else {
+        fallbackCopy(value, label);
+      }
+    }
+
+    function fallbackCopy(value, label) {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(`کپی شد: ${label || value}`);
+    }
+
+    function updateModeButtons() {
+      const btnFlat = document.getElementById('btnFlat');
+      const btnGrain = document.getElementById('btnGrain');
+      const activeClasses = ['bg-[var(--primary)]', 'text-[var(--primary-foreground)]'];
+      const inactiveClasses = ['text-[var(--muted-foreground)]', 'hover:text-[var(--foreground)]'];
+
+      if (grainEnabled) {
+        btnGrain.classList.add(...activeClasses);
+        btnGrain.classList.remove(...inactiveClasses);
+        btnFlat.classList.remove(...activeClasses);
+        btnFlat.classList.add(...inactiveClasses);
+      } else {
+        btnFlat.classList.add(...activeClasses);
+        btnFlat.classList.remove(...inactiveClasses);
+        btnGrain.classList.remove(...activeClasses);
+        btnGrain.classList.add(...inactiveClasses);
+      }
+    }
+
+    document.getElementById('btnFlat').addEventListener('click', () => {
+      grainEnabled = false;
+      updateModeButtons();
+      renderQuickPicker();
+      renderShades();
+      applyWebsiteTheme();
+    });
+
+    document.getElementById('btnGrain').addEventListener('click', () => {
+      grainEnabled = true;
+      updateModeButtons();
+      renderQuickPicker();
+      renderShades();
+      applyWebsiteTheme();
+    });
+
+    document.getElementById('copyThemeCssBtn').addEventListener('click', () => {
+      const t = currentThemeVars;
+      const css = `:root {\n  --oak-primary: ${t.primary};\n  --oak-primary-text: ${t.primaryText};\n  --oak-bg: ${t.bg};\n  --oak-surface: ${t.surface};\n  --oak-card: ${t.cardBg};\n  --oak-border: ${t.border};\n  --oak-dark: ${t.dark};\n  --oak-dark-text: ${t.darkText};\n}`;
+      copyText(css, 'متغیرهای CSS تم');
+    });
+
+    renderQuickPicker();
+    renderShades();
+    applyWebsiteTheme();
+  </script>
+</body>
+</html>
